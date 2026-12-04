@@ -1,0 +1,190 @@
+"""Build the directory edition of contract-driven-dev from the full plugin.
+
+Regenerates directory/contract-driven-dev/, the edition submitted to Claude's plugin directory, from the
+root plugin's skills, agents and templates: Markdown only, plain frontmatter (name, description,
+model), no hooks, no scripts, no allowed-tools, no ledger. Every text replacement asserts its count,
+so a change in the root plugin that this script no longer matches stops the build. The edition's
+README.md, .claude-plugin/plugin.json and skills/dev-0-split/references/checks.md are edited by hand
+and kept; run this after changing the root plugin's skills or agents.
+"""
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "directory" / "contract-driven-dev"
+REF = "`${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`"
+SKILLS = ["dev-spec", "dev-0-split", "dev-1-select", "dev-2-write", "dev-3-test", "dev-4-review",
+          "dev-5-fix-review", "dev-6-final", "dev-auto", "dev-save", "dev-retro"]
+USER_ONLY = " Run it only when the user types the command; never start it on your own."
+
+# What each agent may do, now that the tools line is gone: said in words instead.
+AGENT_TOOLS = {
+    "spec-compliance-reviewer": "Use only Read, Grep and Glob. Never run a command and never create or change a file: your review must leave the repository exactly as you found it.",
+    "pipeline-risk-reviewer": "Use only Read, Grep and Glob. Never run a command and never create or change a file: your review must leave the repository exactly as you found it.",
+    "pipeline-risk-reviewer-recheck": "Use only Read, Grep and Glob. Never run a command and never create or change a file: your review must leave the repository exactly as you found it.",
+    "spec-verification-runner": "Use only Read, Grep and the shell to run the checks. Never create or change a file, the verification file least of all: you report, you don't repair.",
+    "spec-verification-writer": "Use only Read, Write, Edit, Grep and Glob, and never run a command. Write only the verification file and, where the brief allows it, the project's `tests/stubs/` module.",
+}
+
+
+def split_frontmatter(text):
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    assert m, "no frontmatter"
+    fields = {}
+    for line in m.group(1).split("\n"):
+        key, _, value = line.partition(":")
+        fields[key.strip()] = value.strip()
+    return fields, text[m.end():]
+
+
+def yaml_text(value):
+    value = value.strip('"')
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def frontmatter(fields, user_only):
+    desc = fields["description"].strip('"').replace(
+        "Retrospective over the workflow ledger", "Retrospective over the finished units' test reports")
+    if user_only:
+        desc = desc.rstrip() + USER_ONLY
+    lines = ["---", f"name: {fields['name']}", f"description: {yaml_text(desc)}"]
+    if fields.get("model") in ("opus", "sonnet", "haiku"):
+        lines.append(f"model: {fields['model']}")
+    return "\n".join(lines) + "\n---\n"
+
+
+def sub(text, old, new, count=1, where=""):
+    n = text.count(old)
+    assert n == count, f"{where}: expected {count} of {old[:70]!r}, found {n}"
+    return text.replace(old, new)
+
+
+def resub(text, pattern, new, count, where=""):
+    out, n = re.subn(pattern, new, text, flags=re.S)
+    assert n == count, f"{where}: pattern {pattern[:60]!r} matched {n}, expected {count}"
+    return out
+
+
+P = re.escape('python "${CLAUDE_PLUGIN_ROOT}/skills/')
+
+
+def common(text, where):
+    """Script calls shared by several skills, fenced or inline."""
+    text = re.sub(r"```\n\s*" + P + r"dev-0-split/scripts/check_contracts\.py\" spec (--unit NN )?--stage (\w+)\n\s*```",
+                  lambda m: f"the contract check `CC {m.group(1) or ''}--stage {m.group(2)}` (section A of {REF}, carried out as written there)", text)
+    text = re.sub(r"```\n\s*" + P + r"dev-3-test/scripts/changeset\.py\"\n\s*```",
+                  f"the change-set procedure `CS` (section C of {REF})", text)
+    text = re.sub(r"```\n\s*" + P + r"dev-3-test/scripts/interface_surface\.py\" <files>\n\s*```",
+                  f"the interface surface `IS <files>` (section D of {REF})", text)
+    text = text.replace('`python "${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py" <files>`',
+                        f"`IS <files>`, section D of {REF}")
+    text = text.replace('`python "${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py"`',
+                        f"`CS` (section C of {REF})")
+    return text
+
+
+def edit_skill(name, body):
+    w = name
+    if name == "dev-0-split":
+        body = resub(body, r"```\n" + P + r"dev-0-split/scripts/check_fidelity\.py\" \"<master spec path>\" spec\n" + P
+                     + r"dev-0-split/scripts/check_contracts\.py\" spec --stage split\n```",
+                     f"Run the fidelity check `FID` with the master spec's path, then the contract check `CC --stage split`: sections B and A of {REF}, carried out as written there.", 1, w)
+    if name == "dev-1-select":
+        body = sub(body, ', and log it against the unit that built it: `python "${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py" escaped --unit <earlier unit> --found-in NN --kind spec-gap --note "<what differed>"`.',
+                   ", and name the earlier unit that built it differently.", 1, w)
+        body = sub(body, " (`~/.claude/workflow-metrics/LEDGER.md`)", "", 1, w)
+        body = resub(body, r" If the select ended without a branch \(.*?--note \"<why>\"`\.", "", 1, w)
+    if name == "dev-3-test":
+        body = resub(body, r"Every time the writer is launched \(here, or to correct a check\), first write .*?mirror the implementation\.",
+                     "This edition has no hook that keeps the writer out of the implementation, so say it in the brief every time the writer is launched (here, or to correct a check): it must not open, read or grep any file of the change set or the implementer's tests, because a check written from the code would turn a bug into the expected behaviour.", 1, w)
+        body = sub(body, "Re-run `changeset.py`", "Re-run `CS`", 1, w)
+    if name == "dev-4-review":
+        body = sub(body, '`CS` below stands for `python "${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py"`.',
+                   f"`CS` below is the change-set procedure and `IS` the interface surface: sections C and D of {REF}, carried out as written there.", 1, w)
+        body = sub(body, "(run `interface_surface.py` from `dev-3-test/scripts` on the changed files and compare)",
+                   "(run `IS` on the changed files and compare)", 1, w)
+        body = sub(body, "The reviewers have no shell, which keeps them strictly read-only;",
+                   "The reviewers are told to use only Read, Grep and Glob, which keeps them read-only;", 1, w)
+    if name == "dev-5-fix-review":
+        body = resub(body, r"When a \*\*confirmed\*\* finding is a defect in an earlier, already-closed unit's code \(or its contract\), log it .*?log it with `--kind coupling`\.",
+                     "When a **confirmed** finding is a defect in an earlier, already-closed unit's code (or its contract), say so in its resolution entry, naming that unit, so the next `/dev-retro` sees what review missed. Do the same when this unit's contract forces an edit to an earlier unit's locked files.", 1, w)
+    if name == "dev-6-final":
+        body = sub(body, "If `.git/hooks/pre-commit` or `.git/hooks/commit-msg` lacks the `no-claude-footprint` marker, run the `no-claude-footprint` skill first.",
+                   "Confirm that `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` are in `.gitignore` and that nothing under them is staged; with the user's yes, add any missing `.gitignore` line before committing.", 1, w)
+        body = resub(body, r"## 8b\. Record usage in the workflow ledger\n.*?(?=## 9\. Report)", "", 1, w)
+        body = sub(body, "log entry added, ledger row written (total cost units)", "log entry added", 1, w)
+    if name == "dev-auto":
+        body = sub(body, " (17% across 19 SCANIA units, `~/.claude/workflow-metrics/LEDGER.md`)", " (17% across 19 SCANIA units)", 1, w)
+        body = resub(body, r"Abbreviations: `CC` = .*?usage_ledger\.py\"`\.",
+                     f"Abbreviations: `CC` = the contract check for unit NN, `CS` = the change-set procedure, `IS` = the interface surface: sections A, C and D of {REF}, carried out as written there.", 1, w)
+        body = resub(body, r"Where the built code differs, correct the contract and log it: `LEDGER escaped .*?`\.",
+                     "Where the built code differs, correct the contract and note it in the run log, naming the unit that built it.", 1, w)
+        body = sub(body, "Write the change set's paths, one per line, to `<git-dir>/verification-writer-denylist`, then launch `spec-verification-writer`",
+                   "Launch `spec-verification-writer`", 1, w)
+        body = sub(body, " Delete the denylist as soon as the writer returns (and recreate it around every later writer launch).",
+                   " This edition has no hook that keeps the writer out of the implementation, so every writer brief says it must not open, read or grep the change set's files or the implementer's tests.", 1, w)
+        body = resub(body, r" → also `LEDGER escaped --unit <earlier unit> --found-in NN --kind defect\|coupling --note \"<one line>\"`\.",
+                     " → also note it in the run log as an escape from that unit, so the next `/dev-retro` sees it.", 1, w)
+        body = resub(body, r"\*\*Log a stopped run\.\*\*.*?\n\n", "", 1, w)
+        body = sub(body, "relaunch `spec-verification-writer` (denylist in place)", "relaunch `spec-verification-writer`", 1, w)
+        body = sub(body, "closes this unit's handoffs, records the ledger row and asks", "closes this unit's handoffs and asks", 1, w)
+        body = sub(body, "; `/dev-6-final` records it in the ledger.", "; `/dev-retro` reads it later.", 1, w)
+    if name == "dev-retro":
+        body = sub(body, "optional project name (default: all projects in the ledger)", "optional project name (default: the current repository)", 1, w)
+        body = resub(body, r"- `python \"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/usage_ledger\.py\" render`, then read .*?\n",
+                     "- Read `~/.claude/workflow-metrics/CHANGES.md` if it exists: the log of earlier workflow changes and the units to check them against.\n"
+                     "- This edition keeps no usage ledger. Cost evidence is the token counts the agents reported in each unit's `## Autonomous run` log; say when that is too thin to judge. Measured cost by role, model and effort comes with the full edition, from the plugin's repository.\n", 1, w)
+        body = sub(body, " The project folder is the repo whose name matches the ledger's project; ask if you can't find it.",
+                   " Ask for the project folder if it isn't the current repository.", 1, w)
+        body = resub(body, r"## 4b\. Log this retro's own cost\n.*?(?=## 5\. Report)", "", 1, w)
+        body = sub(body, "`~/.claude/workflow-metrics/CHANGES.md`", "`spec/WORKFLOW-CHANGES.md`", 2, w)
+        body = sub(body, "newest entry in `CHANGES.md`", "newest entry in `spec/WORKFLOW-CHANGES.md`", 1, w)
+        body = resub(body, r"Edit the workflow's source checkout — .*?otherwise ask for the path\.",
+                     "Edit the workflow's source checkout, the repository this plugin comes from (ask for its path), never the installed copy, which the next update replaces.", 1, w)
+    body = common(body, w)
+    if name == "dev-spec":
+        assert "interface_surface.py" not in body, w
+    return body
+
+
+def edit_agent(name, body):
+    body = body.replace("(a hook blocks it)", "(nothing technical stops you here, so the rule is yours to keep)")
+    body = body.replace("A hook refuses reads of the files this change touched. ", "")
+    if name in AGENT_TOOLS:
+        body = "\n" + AGENT_TOOLS[name] + "\n" + body
+    return body
+
+
+def main():
+    checks = (OUT / "skills" / "dev-0-split" / "references" / "checks.md").read_text(encoding="utf-8")
+    for d in ("skills", "agents"):
+        shutil.rmtree(OUT / d, ignore_errors=True)
+    shutil.copy2(ROOT / "LICENSE", OUT / "LICENSE")
+    shutil.copy2(ROOT / ".claude-plugin" / "icon.png", OUT / ".claude-plugin" / "icon.png")
+
+    for name in SKILLS:
+        src = ROOT / "skills" / name / "SKILL.md"
+        fields, body = split_frontmatter(src.read_text(encoding="utf-8").replace("\r\n", "\n"))
+        user_only = fields.get("disable-model-invocation") == "true"
+        dest = OUT / "skills" / name / "SKILL.md"
+        dest.parent.mkdir(parents=True)
+        dest.write_text(frontmatter(fields, user_only) + edit_skill(name, body), encoding="utf-8", newline="\n")
+    tmpl = OUT / "skills" / "dev-0-split" / "templates"
+    tmpl.mkdir()
+    for f in (ROOT / "skills" / "dev-0-split" / "templates").glob("*.md"):
+        shutil.copy2(f, tmpl / f.name)
+    ref = OUT / "skills" / "dev-0-split" / "references"
+    ref.mkdir()
+    (ref / "checks.md").write_text(checks, encoding="utf-8", newline="\n")
+
+    (OUT / "agents").mkdir()
+    for src in sorted((ROOT / "agents").glob("*.md")):
+        fields, body = split_frontmatter(src.read_text(encoding="utf-8").replace("\r\n", "\n"))
+        (OUT / "agents" / src.name).write_text(frontmatter(fields, False) + edit_agent(fields["name"], body),
+                                                encoding="utf-8", newline="\n")
+    print("built", OUT, sum(1 for _ in OUT.rglob("*") if _.is_file()), "files")
+
+
+if __name__ == "__main__":
+    main()

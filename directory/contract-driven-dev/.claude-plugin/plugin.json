@@ -1,0 +1,15 @@
+{
+  "name": "contract-driven-dev",
+  "displayName": "Contract-Driven Dev",
+  "version": "0.5.0",
+  "icon": "./.claude-plugin/icon.png",
+  "description": "Build a project from one complete spec, one sub-spec at a time: build contracts settled before code, an independent test writer and runner, two read-only reviewers, and an unattended build loop.",
+  "author": {
+    "name": "Nikhilesh Narkhede",
+    "url": "https://nikhileshnarkhede.github.io/portfolio/"
+  },
+  "homepage": "https://github.com/nikhileshnarkhede/spec-driven-dev",
+  "repository": "https://github.com/nikhileshnarkhede/spec-driven-dev",
+  "license": "MIT",
+  "keywords": ["spec-driven", "workflow", "testing", "review", "ml-pipelines", "agents"]
+}
