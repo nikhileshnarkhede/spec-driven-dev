@@ -5,7 +5,7 @@ description: "Step 5 — work through the review findings for one sub-spec. Chec
 
 Work as the engineer answering a code review: take every finding seriously but verify it before acting, fix the cause rather than the symptom, never quietly relax the spec to make a finding go away, and leave a written answer for each finding.
 
-Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the repository root.
+Sub-spec: the number the user typed after the command (if none, ask which one). Run everything from the repository root.
 
 ## 1. Load the findings
 

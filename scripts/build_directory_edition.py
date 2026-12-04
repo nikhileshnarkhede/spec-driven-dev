@@ -13,7 +13,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "directory" / "contract-driven-dev"
-REF = "`${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`"
+REF = "`../dev-0-split/references/checks.md` (relative to this skill's base directory)"
+
+# The directory's credential scan treats `$NAME` and `${NAME}` as values read from the user's
+# machine, so the edition names arguments and folders in words; Claude Code appends the
+# arguments to a skill that has no `$ARGUMENTS` placeholder.
+PLACEHOLDERS = [
+    ("Requested spec path (may be empty): $ARGUMENTS", "Requested spec path: whatever the user typed after the command (may be empty)."),
+    ("Sub-spec: $ARGUMENTS (if empty, ask which one).", "Sub-spec: the number the user typed after the command (if none, ask which one)."),
+    ("Arguments: $ARGUMENTS — ", "Arguments, as the user typed them after the command: "),
+    ("Input: $ARGUMENTS — ", "Input, as the user typed it after the command: "),
+    ("`${CLAUDE_SKILL_DIR}/templates/`", "the `templates/` folder in this skill's base directory"),
+]
 SKILLS = ["dev-spec", "dev-0-split", "dev-1-select", "dev-2-write", "dev-3-test", "dev-4-review",
           "dev-5-fix-review", "dev-6-final", "dev-auto", "dev-save", "dev-retro"]
 USER_ONLY = " Run it only when the user types the command; never start it on your own."
@@ -143,6 +154,10 @@ def edit_skill(name, body):
         body = resub(body, r"Edit the workflow's source checkout — .*?otherwise ask for the path\.",
                      "Edit the workflow's source checkout, the repository this plugin comes from (ask for its path), never the installed copy, which the next update replaces.", 1, w)
     body = common(body, w)
+    for old, new in PLACEHOLDERS:
+        body = body.replace(old, new)
+    left = re.findall(r"\$\{?[A-Z_]{2,}", body)
+    assert not left, f"{w}: placeholders left: {left}"
     if name == "dev-spec":
         assert "interface_surface.py" not in body, w
     return body

@@ -8,7 +8,7 @@ Work as the senior engineer who owns this sub-spec: plan against what was actual
 
 This skill runs on Opus (this file's frontmatter), and the override lasts only for the current turn. Take every question and the plan approval through the AskUserQuestion tool, whose answer arrives inside the turn, so planning and implementation both run on Opus. A plain-text question would end the turn and hand the code to the session model; if that happens, the user re-runs `/dev-2-write NN` to continue on Opus. Run it early in a session, where the one-time model switch is cheap.
 
-Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the repository root.
+Sub-spec: the number the user typed after the command (if none, ask which one). Run everything from the repository root.
 
 ## 1. Check the ground
 
@@ -35,7 +35,7 @@ Show a short plan:
 - **Deviations** from the sub-spec or contract, each with its reason. None is the default.
 
 Ask for approval through AskUserQuestion. On changes, revise and ask again. Then write the approved interfaces into `contract.md` and run:
-the contract check `CC --unit NN --stage test` (section A of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`, carried out as written there)
+the contract check `CC --unit NN --stage test` (section A of `../dev-0-split/references/checks.md` (relative to this skill's base directory), carried out as written there)
 It must pass before any code is written, because the test writer builds its checks from these interfaces.
 
 ## 4. Implement

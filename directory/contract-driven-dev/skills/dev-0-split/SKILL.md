@@ -12,7 +12,7 @@ This skill runs on Opus at xhigh effort (this file's frontmatter), which has two
 - The override lasts only for the current turn; the session's own model and effort return on the user's next typed prompt. Do the whole job — analyse, decide, write, verify, commit — in this one turn, taking every answer through the AskUserQuestion tool, whose answer arrives inside the turn. A plain-text question would end the turn, and the files would then be written by the session's model.
 - When the session isn't already on Opus, this turn is a model switch that re-reads the whole conversation without the prompt cache, so it belongs at the start of a session.
 
-Requested spec path (may be empty): $ARGUMENTS
+Requested spec path: whatever the user typed after the command (may be empty).
 
 ## 1. Locate the spec and choose the mode
 
@@ -21,7 +21,7 @@ Use the requested path if one was given; otherwise the `.md` file in `Complete s
 - **New split** — `spec/` doesn't exist: do every step below.
 - **Upgrade** — `spec/` exists: never re-split, never edit a `sub-spec.md`, never touch a unit that is `done` or `pre-existing`. Write `spec/CONVENTIONS.md` and `spec/HANDOFFS.md` if missing, and a `contract.md` for every unfinished unit that lacks one or fails the contract check. Skip step 3. Say which mode you are in before starting.
 
-Templates for the three new files are in `${CLAUDE_SKILL_DIR}/templates/`.
+Templates for the three new files are in the `templates/` folder in this skill's base directory.
 
 ## 2. Analyse
 
@@ -118,7 +118,7 @@ Keep contracts short and plain: the fewest words that leave nothing to guess. A 
 
 ## 6. Verify
 
-Run the fidelity check `FID` with the master spec's path, then the contract check `CC --stage split`: sections B and A of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`, carried out as written there.
+Run the fidelity check `FID` with the master spec's path, then the contract check `CC --stage split`: sections B and A of `../dev-0-split/references/checks.md` (relative to this skill's base directory), carried out as written there.
 
 The first checks that every excerpt is an exact substring of the master spec and lists master text no sub-spec covers (new split, or after a lettered split in upgrade mode). Re-copy every `NOT VERBATIM` excerpt and re-run until it reports no problems; then read each uncovered range — anything stating a requirement must land in a sub-spec.
 

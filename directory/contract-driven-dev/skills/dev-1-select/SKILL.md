@@ -5,7 +5,7 @@ description: "Step 1 — select the next sub-spec to work on — check it and it
 
 Work as a tech lead opening a work item: confirm it's ready to start, set it up cleanly, and hand the engineer a brief that makes planning fast. Implementation stays with the user.
 
-Sub-spec: $ARGUMENTS (if empty, ask which one).
+Sub-spec: the number the user typed after the command (if none, ask which one).
 
 ## 1. Check it's ready
 
@@ -14,7 +14,7 @@ Read `spec/INDEX.md`, `spec/NN-*/sub-spec.md` and `spec/NN-*/contract.md`. If th
 - **Status.** If the row is `in-progress`, ask whether to resume its existing branch or restart; never create a second branch for the same sub-spec. If it's `done` or `pre-existing`, say so and ask whether they really mean to reopen it.
 - **Dependencies.** Every entry in `Depends on` must be `done` or `pre-existing`. If one isn't, stop and name it — building on an unfinished foundation is what the dependency column exists to prevent. The user may override, for example to build against an interface they know is stable, but only explicitly.
 - **Contract.** Run:
-  the contract check `CC --unit NN --stage start` (section A of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`, carried out as written there)
+  the contract check `CC --unit NN --stage start` (section A of `../dev-0-split/references/checks.md` (relative to this skill's base directory), carried out as written there)
   - No `contract.md`: recommend running `/dev-0-split` first. Its upgrade mode writes the contract, and settling the decisions up front is what lets the unit pass in one round. Ask whether to stop for that or continue without a contract.
   - An open decision, or a header question with no decision: settle each now through AskUserQuestion (options, your recommendation first) and write the answer into the contract's `## Decisions` as `[decided] … By: user, <date>`.
   - Any other ERROR: show it and fix the contract with the user before going on.
@@ -28,7 +28,7 @@ From the main branch (confirm its name if ambiguous), create and check out `subs
 
 Contracts are written when the spec is split, before the units they depend on exist. Before anyone plans against this one, check it against what was really built:
 - **Incoming handoffs.** Every `open` row in `spec/HANDOFFS.md` addressed to this unit must be listed under `## Incoming handoffs`, each mapped to the acceptance check that discharges it; add an acceptance check where none covers it.
-- **Inputs.** For each existing function the Interfaces section names as an input source, confirm it exists with that signature (`IS <files>`, section D of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`). Where the built code differs, correct the contract and say what changed, and name the earlier unit that built it differently.
+- **Inputs.** For each existing function the Interfaces section names as an input source, confirm it exists with that signature (`IS <files>`, section D of `../dev-0-split/references/checks.md` (relative to this skill's base directory)). Where the built code differs, correct the contract and say what changed, and name the earlier unit that built it differently.
 - **Accepted limitations.** Read the dependencies' entries in `CLAUDE.local.md` and their `## Review resolutions`. A limitation that affects this unit and isn't in the contract becomes a risk or a decision; ask the user about anything that changes behaviour.
 - **Locked tests touched.** The contract's `Extends:` lines name the earlier functions this unit changes or extends (new reads, new required inputs, changed output shape); also grep the dependencies' `test_subspec_*` files for calls to them. Where those checks fake the function through `tests/stubs/`, the fix is a stub update under this unit, not an edit of the locked file: plan it. Where a locked file's own stub, fixture or assertion would break, ask the user now whether that file may get stub/fixture updates with every assertion kept (or name the assertion the contract contradicts), and record the answer as a decision `D<n>` naming the files. Locked files are otherwise edited only on the user's say-so.
 

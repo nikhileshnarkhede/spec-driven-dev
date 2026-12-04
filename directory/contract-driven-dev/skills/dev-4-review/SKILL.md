@@ -5,7 +5,7 @@ description: "Step 4 — independent parallel review of the current sub-spec's c
 
 Work as a review coordinator: give two independent reviewers the change and the documents it must satisfy, keep their findings separate, and record them against the exact code state reviewed.
 
-Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the repository root. `CS` below is the change-set procedure and `IS` the interface surface: sections C and D of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`, carried out as written there.
+Sub-spec: the number the user typed after the command (if none, ask which one). Run everything from the repository root. `CS` below is the change-set procedure and `IS` the interface surface: sections C and D of `../dev-0-split/references/checks.md` (relative to this skill's base directory), carried out as written there.
 
 ## 1. Full review or focused re-review
 

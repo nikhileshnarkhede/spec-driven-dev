@@ -6,7 +6,7 @@ model: opus
 
 Work as the engineering manager running a blameless retrospective on the build process, not on the code: every extra round and every token spent is a symptom, and the goal is the smallest change to the workflow that removes its cause for future units. Evidence first; one recurring cause outweighs ten anecdotes.
 
-Arguments: $ARGUMENTS — optional project name (default: the current repository) and `--last N` (default: units since the newest entry in `spec/WORKFLOW-CHANGES.md`, at least 3).
+Arguments, as the user typed them after the command: optional project name (default: the current repository) and `--last N` (default: units since the newest entry in `spec/WORKFLOW-CHANGES.md`, at least 3).
 
 ## 1. Load the evidence
 

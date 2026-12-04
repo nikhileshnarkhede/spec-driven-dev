@@ -10,7 +10,7 @@ The unit's build contract (`spec/NN-*/contract.md`) is what makes one-round runs
 
 This coordinator runs on Sonnet and is itself the second-largest cost of a unit (17% across 19 SCANIA units), because every call re-reads the whole conversation. Keep it lean: the procedures are inlined below, so don't open the sister skills; pass agents file paths, not file contents, except the interface surface; summarise each agent report into the run log in at most ten lines (its full text goes once into the test report's own section); never re-read a file you wrote in this run.
 
-Arguments: $ARGUMENTS — the sub-spec number (required; if missing, stop and say `/dev-auto NN`), optionally `--no-contract` and `--here`. Run everything from the repository root. Abbreviations: `CC` = the contract check for unit NN, `CS` = the change-set procedure, `IS` = the interface surface: sections A, C and D of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`, carried out as written there.
+Arguments, as the user typed them after the command: the sub-spec number (required; if missing, stop and say `/dev-auto NN`), optionally `--no-contract` and `--here`. Run everything from the repository root. Abbreviations: `CC` = the contract check for unit NN, `CS` = the change-set procedure, `IS` = the interface surface: sections A, C and D of `../dev-0-split/references/checks.md` (relative to this skill's base directory), carried out as written there.
 
 ## 0. Unattended preconditions
 

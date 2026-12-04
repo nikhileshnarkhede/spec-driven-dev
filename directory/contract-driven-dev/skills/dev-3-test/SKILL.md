@@ -5,19 +5,19 @@ description: "Step 3 — test the current sub-spec against its own text and buil
 
 Work as a QA lead running independent verification. Whoever writes the checks must not know how the code works, whoever runs them must not be able to change them, and the result is recorded against the exact code state it describes.
 
-Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the repository root.
+Sub-spec: the number the user typed after the command (if none, ask which one). Run everything from the repository root.
 
 ## 1. Gather the evidence
 
 1. Read `spec/NN-*/sub-spec.md` and `spec/NN-*/contract.md`. If the contract exists, it must pass:
-   the contract check `CC --unit NN --stage test` (section A of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`, carried out as written there)
+   the contract check `CC --unit NN --stage test` (section A of `../dev-0-split/references/checks.md` (relative to this skill's base directory), carried out as written there)
    If it fails, stop and show the errors: the writer needs fixed interfaces and settled decisions, otherwise its checks are guesses. (`/dev-2-write NN` fixes the interfaces.)
 2. Compute the change set — everything this branch changed since it left the main branch, committed or not, new untracked files included:
-   the change-set procedure `CS` (section C of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`)
+   the change-set procedure `CS` (section C of `../dev-0-split/references/checks.md` (relative to this skill's base directory))
 3. Work out the project's test setup with Glob and Read: the test directory that serves the code in the change set (where `conftest.py` or existing `test_*.py` files live), the framework, its import conventions, and the exact command that runs a single test file from the right working directory. Ask only if it's genuinely ambiguous. If the project ships a `Dockerfile` (C12), the commands are the container's: `docker build -t <project>-test .` once, then `docker run --rm --network none -v <data>:<path>:ro <image> <test command>` as the Dockerfile header states, mounting only the data folders the tests need — never a held-out set the project locks, unless the user says so. The brief names the image; a host command is a fallback the report has to name.
 4. The verification file is `<test dir>/test_subspec_NN_<slug_with_underscores>.py`.
 5. Extract the interface surface — signatures only, no bodies or constant values — of the change set's non-test Python files:
-   the interface surface `IS <files>` (section D of `${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/references/checks.md`)
+   the interface surface `IS <files>` (section D of `../dev-0-split/references/checks.md` (relative to this skill's base directory))
    For other languages, collect declaration lines with Grep instead.
 
 ## 2. Write the checks (only if the verification file doesn't exist)
