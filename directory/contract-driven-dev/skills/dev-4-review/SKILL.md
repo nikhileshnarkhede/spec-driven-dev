@@ -32,7 +32,7 @@ Inputs for both reviewers: the sub-spec path, `spec/NN-*/contract.md`, `spec/CON
 - `spec-compliance-reviewer`, with the inputs plus the `## Verification` section of `test-report.md` — its list of statements without a check deserves the closest reading.
 - `pipeline-risk-reviewer`, with the inputs.
 
-Both briefs state the budget. Compliance: a table with one row per acceptance check and incoming handoff (verdict and evidence), then at most 10 findings. Pipeline: the contract's risks and the hazard register first, at most 8 findings, and no finding for a limitation already recorded in the contract, `spec/HANDOFFS.md` or the resolutions. (Across 19 SCANIA units the two reviews were 36% of all tokens and most findings were already-known limitations.)
+Both briefs state the budget. Compliance: a table with one row per acceptance check and incoming handoff (verdict and evidence), then at most 10 findings. Pipeline: the contract's risks and the hazard register first, at most 8 findings, and no finding for a limitation already recorded in the contract, `spec/HANDOFFS.md` or the resolutions. (Across 19 SCANIA units the two reviews were 36% of all model usage and most findings were already-known limitations.)
 
 **Focused re-review.** In one message, launch both:
 - `spec-compliance-reviewer`, in re-review mode;

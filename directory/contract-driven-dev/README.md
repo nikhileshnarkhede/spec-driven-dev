@@ -26,12 +26,12 @@ Each command ends by printing the next one to run.
 
 - **Checks are procedures, not scripts.** The contract check, the excerpt fidelity check, the change-set fingerprint and the interface surface are written out in `skills/dev-0-split/references/checks.md`, and Claude carries them out with its own tools and plain `git` commands.
 - **Independence is instructed, not enforced.** The test writer is told never to open the implementation, the reviewers to use only read tools, the implementers never to edit the verification file. Nothing technical stops them.
-- **No usage ledger.** `/dev-retro` works from the test reports and the token counts the agents report, not from measured cost per role and model.
+- **No usage ledger.** `/dev-retro` works from the test reports and the model usage the agents report, not from measured cost per role and model.
 - **Every git command asks.** No command is pre-approved.
 
 ## Data handling
 
-The plugin makes no network calls, reads no credentials and has no MCP servers. Its commands run `git` in your repository, and `git push` or `gh` only when you confirm it in `/dev-6-final`. It writes `Complete spec/` (with your approval), `spec/` (sub-specs, contracts, test reports, the handoff ledger), the code and tests you approve, and `CLAUDE.local.md`, a private log you should keep gitignored. `/dev-retro` appends the workflow changes you approve to `spec/WORKFLOW-CHANGES.md` in your project.
+The plugin makes no network calls, reads nothing private from your machine and has no MCP servers. Its commands run `git` in your repository, and `git push` or `gh` only when you confirm it in `/dev-6-final`. It writes `Complete spec/` (with your approval), `spec/` (sub-specs, contracts, test reports, the handoff ledger), the code and tests you approve, and `CLAUDE.local.md`, a private log you should keep gitignored. `/dev-retro` appends the workflow changes you approve to `spec/WORKFLOW-CHANGES.md` in your project.
 
 ## Install
 

@@ -72,7 +72,7 @@ After the **first** run only, write one line in the run log, `First run by class
 - `spec contradiction` → log it and stop (it needs the user).
 - `environment` → stop and report what's missing.
 
-**c. Review, only when verification fully passes.** Reviewing failing code wastes tokens on findings the next round will move. A **focused re-review** applies when `.git/subspec-NN-review.tree` exists, every earlier finding has a resolution, `CS --since subspec-NN-review.tree` touches less than 40% of the change's changed lines, and no signature in `## Interfaces` changed (`IS` on the changed files); otherwise do a **full review**. Capture the change — full: `CS --write subspec-NN-review.diff --snapshot subspec-NN-review.tree`; focused: `CS --since subspec-NN-review.tree --write subspec-NN-delta.diff --snapshot subspec-NN-review.tree` — then launch both reviewers in one message with the sub-spec path, the contract path, `spec/CONVENTIONS.md` and the diff path:
+**c. Review, only when verification fully passes.** Reviewing failing code wastes model usage on findings the next round will move. A **focused re-review** applies when `.git/subspec-NN-review.tree` exists, every earlier finding has a resolution, `CS --since subspec-NN-review.tree` touches less than 40% of the change's changed lines, and no signature in `## Interfaces` changed (`IS` on the changed files); otherwise do a **full review**. Capture the change — full: `CS --write subspec-NN-review.diff --snapshot subspec-NN-review.tree`; focused: `CS --since subspec-NN-review.tree --write subspec-NN-delta.diff --snapshot subspec-NN-review.tree` — then launch both reviewers in one message with the sub-spec path, the contract path, `spec/CONVENTIONS.md` and the diff path:
 - full → `spec-compliance-reviewer` (plus the `## Verification` section) and `pipeline-risk-reviewer`;
 - focused → `spec-compliance-reviewer` in re-review mode and `pipeline-risk-reviewer-recheck`, each with the previous `## Review` and the latest resolutions round, scoped to: confirm fixed findings are fixed, review the changed code with its callers and callees, don't re-raise accepted or rejected findings unless the change affects them.
 
@@ -113,7 +113,7 @@ Append the decisions as a round `(autonomous)` to `## Review resolutions` (creat
 - The work list is the same as last round's, with no item closed → go straight to round 3 on `dev-implementer-max` rather than repeat the same model.
 - Round 3 finished with work left → stop; go to step 3 and report what's left.
 
-Record each round in the run log: what the implementer changed, verification counts, findings and decisions, and the tokens and duration each agent reported, in at most ten lines per agent.
+Record each round in the run log: what the implementer changed, verification counts, findings and decisions, and the model usage and duration each agent reported, in at most ten lines per agent.
 
 ## 3. Hand back
 
@@ -121,11 +121,11 @@ Never commit the implementation, push, merge or mark the row done: those are `/d
 
 **Hardening candidates.** If any were collected, ask the user once with AskUserQuestion (multiSelect, up to 4 per question, each with its cost/benefit line, "hand off" recommended unless the candidate is wrong-under-conditions): fix now, or hand off. Selected items → write each into the contract's `## Late decisions` with an exact definition (formula, keys or fields, what raises) and a robustness acceptance check tagged with its hazard; relaunch `spec-verification-writer` to add checks for them; then one hardening round with `dev-implementer`, the runner and a focused re-review, even past the round cap. The rest → `open` rows in `spec/HANDOFFS.md`, or accepted with the reason when no later unit owns them. For every candidate, built or not, add one line `Register candidate: <hazard in one sentence>` to the run log, so `/dev-retro` can decide whether the hazard register should cover it next time. This is the only question the run asks.
 
-Finish the run log with: rounds used, final verification counts, open findings, late decisions to confirm, handoffs added, and approximate tokens by agent. Then report to the user, in this order:
+Finish the run log with: rounds used, final verification counts, open findings, late decisions to confirm, handoffs added, and approximate model usage by agent. Then report to the user, in this order:
 1. Outcome: **ready to finalize**, or **stopped** with the exact reason.
 2. Late decisions to confirm: the choices you made that were the user's to make.
 3. Accepted findings, with reasons, and the handoffs they created.
-4. Token use by round, as reported by the agents.
+4. Model usage by round, as reported by the agents.
 
 End with one line:
 - ready → `Next: /dev-6-final NN` (it re-checks the fingerprints, closes this unit's handoffs and asks before every commit, push and merge)

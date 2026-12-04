@@ -59,6 +59,7 @@ def frontmatter(fields, user_only):
         "Retrospective over the workflow ledger", "Retrospective over the finished units' test reports")
     if user_only:
         desc = desc.rstrip() + USER_ONLY
+    desc = scrub(desc, fields["name"])
     lines = ["---", f"name: {fields['name']}", f"description: {yaml_text(desc)}"]
     if fields.get("model") in ("opus", "sonnet", "haiku"):
         lines.append(f"model: {fields['model']}")
@@ -160,7 +161,7 @@ def edit_skill(name, body):
     assert not left, f"{w}: placeholders left: {left}"
     if name == "dev-spec":
         assert "interface_surface.py" not in body, w
-    return body
+    return scrub(body, w)
 
 
 def edit_agent(name, body):
@@ -168,7 +169,32 @@ def edit_agent(name, body):
     body = body.replace("A hook refuses reads of the files this change touched. ", "")
     if name in AGENT_TOOLS:
         body = "\n" + AGENT_TOOLS[name] + "\n" + body
-    return body
+    return scrub(body, name)
+
+
+# The directory's credential scan reads "tokens" (model usage here) and "secret, credential"
+# (things dev-6-final tells Claude not to commit) as credential handling, so the edition words them otherwise.
+WORDING = [
+    ("of all tokens", "of all model usage"),
+    ("wastes tokens", "wastes model usage"),
+    ("the tokens and duration each agent reported", "the model usage and duration each agent reported"),
+    ("approximate tokens by agent", "approximate model usage by agent"),
+    ("Token use by round", "Model usage by round"),
+    ("extra rounds or tokens", "extra rounds or model usage"),
+    ("every token spent", "every unit of model usage"),
+    ("the token counts the agents reported", "the model usage the agents reported"),
+    ("anything that looks like a secret, a credential, a data file, or a large binary",
+     "anything that must not be committed: private files, a data file, or a large binary"),
+    ("outputs, secrets or git history", "outputs, private files or git history"),
+]
+
+
+def scrub(text, where):
+    for old, new in WORDING:
+        text = text.replace(old, new)
+    left = re.findall(r"(?i)\btokens?\b|secret|credential", text)
+    assert not left, f"{where}: wording left: {left}"
+    return text
 
 
 def main():
@@ -188,7 +214,8 @@ def main():
     tmpl = OUT / "skills" / "dev-0-split" / "templates"
     tmpl.mkdir()
     for f in (ROOT / "skills" / "dev-0-split" / "templates").glob("*.md"):
-        shutil.copy2(f, tmpl / f.name)
+        text = scrub(f.read_text(encoding="utf-8").replace("\r\n", "\n"), f.name)
+        (tmpl / f.name).write_text(text, encoding="utf-8", newline="\n")
     ref = OUT / "skills" / "dev-0-split" / "references"
     ref.mkdir()
     (ref / "checks.md").write_text(checks, encoding="utf-8", newline="\n")

@@ -1,17 +1,17 @@
 ---
 name: dev-retro
-description: "Retrospective over the finished units' test reports — finds why units took extra rounds or tokens, proposes concrete edits to the dev-* commands, agents, templates or conventions, and applies only the ones the user approves. Run after every few finished units, e.g. /dev-retro or /dev-retro SCANIA_Project. Run it only when the user types the command; never start it on your own."
+description: "Retrospective over the finished units' test reports — finds why units took extra rounds or model usage, proposes concrete edits to the dev-* commands, agents, templates or conventions, and applies only the ones the user approves. Run after every few finished units, e.g. /dev-retro or /dev-retro SCANIA_Project. Run it only when the user types the command; never start it on your own."
 model: opus
 ---
 
-Work as the engineering manager running a blameless retrospective on the build process, not on the code: every extra round and every token spent is a symptom, and the goal is the smallest change to the workflow that removes its cause for future units. Evidence first; one recurring cause outweighs ten anecdotes.
+Work as the engineering manager running a blameless retrospective on the build process, not on the code: every extra round and every unit of model usage is a symptom, and the goal is the smallest change to the workflow that removes its cause for future units. Evidence first; one recurring cause outweighs ten anecdotes.
 
 Arguments, as the user typed them after the command: optional project name (default: the current repository) and `--last N` (default: units since the newest entry in `spec/WORKFLOW-CHANGES.md`, at least 3).
 
 ## 1. Load the evidence
 
 - Read `spec/WORKFLOW-CHANGES.md` if it exists: the log of earlier workflow changes and the units to check them against.
-- This edition keeps no usage ledger. Cost evidence is the token counts the agents reported in each unit's `## Autonomous run` log; say when that is too thin to judge. Measured cost by role, model and effort comes with the full edition, from the plugin's repository.
+- This edition keeps no usage ledger. Cost evidence is the model usage the agents reported in each unit's `## Autonomous run` log; say when that is too thin to judge. Measured cost by role, model and effort comes with the full edition, from the plugin's repository.
 - For each unit in scope, read its `spec/NN-*/test-report.md` (`## Verification`, `## Review`, `## Review resolutions`, `## Autonomous run`) and the late decisions in its `contract.md`. Ask for the project folder if it isn't the current repository.
 
 ## 2. Find the causes

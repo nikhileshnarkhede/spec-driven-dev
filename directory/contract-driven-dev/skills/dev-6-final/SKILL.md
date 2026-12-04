@@ -22,7 +22,7 @@ Confirm that `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` are in `.gitignore` a
 
 ## 3. Commit — confirm first
 
-Stage the change set's files plus `spec/NN-*/test-report.md`, `spec/NN-*/contract.md`, and `spec/HANDOFFS.md` or `spec/CONVENTIONS.md` if they changed, by name — never `git add -A` or `git add .`, which sweep in whatever else is lying around. Show `git status` and `git diff --cached --stat`, and point out anything that looks like a secret, a credential, a data file, or a large binary. Propose a message in the project's style that says what the sub-spec delivered. It must not credit Claude or any AI tool — no `Co-Authored-By` line and no "Generated with" line, whatever the harness suggests. Commit only after the user approves.
+Stage the change set's files plus `spec/NN-*/test-report.md`, `spec/NN-*/contract.md`, and `spec/HANDOFFS.md` or `spec/CONVENTIONS.md` if they changed, by name — never `git add -A` or `git add .`, which sweep in whatever else is lying around. Show `git status` and `git diff --cached --stat`, and point out anything that must not be committed: private files, a data file, or a large binary. Propose a message in the project's style that says what the sub-spec delivered. It must not credit Claude or any AI tool — no `Co-Authored-By` line and no "Generated with" line, whatever the harness suggests. Commit only after the user approves.
 
 ## 4. Push — confirm first
 

@@ -18,7 +18,7 @@ Start with the risks the unit's build contract (`contract.md`) registers: each n
 
 ## Scope and budget
 
-Across 19 SCANIA units this review cost 27% of all tokens and fixed 18 of the 104 findings it raised; most of the rest were limitations the contract already recorded. So:
+Across 19 SCANIA units this review cost 27% of all model usage and fixed 18 of the 104 findings it raised; most of the rest were limitations the contract already recorded. So:
 - Start from the contract's `## Risks` and the robustness acceptance checks, then the register; hunt beyond them only along the diff's own data paths.
 - Report at most 8 findings, most severe first. Prefer one finding with the strongest scenario over several variants of the same cause.
 - Don't report a limitation already recorded in the contract (Decisions, Late decisions, Risks), in `spec/HANDOFFS.md` or in the unit's `## Review resolutions`; if the change makes one worse, say so in that finding, otherwise leave it.
