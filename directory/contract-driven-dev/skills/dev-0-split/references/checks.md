@@ -41,23 +41,21 @@ git diff --name-only "$mb" -- . ':(exclude)spec'
 git ls-files --others --exclude-standard -- . ':(exclude)spec'
 ```
 
-Fingerprint: the git tree of the working tree as it is now, built in a throwaway index (no commit, branch, stash or change to the real index). Its first 12 characters are the fingerprint.
+The full diff of the change set: tracked changes since the merge base, then each new untracked file as an addition. Its git object id, the first 12 characters, is the fingerprint. Nothing is committed, staged or stashed.
 
 ```bash
-idx="$(git rev-parse --git-dir)/cdd-snapshot.index"
-GIT_INDEX_FILE="$idx" git read-tree HEAD
-GIT_INDEX_FILE="$idx" git rm -r -q --cached --ignore-unmatch spec
-GIT_INDEX_FILE="$idx" git add -A -- . ':(exclude)spec'
-GIT_INDEX_FILE="$idx" git write-tree
-rm -f "$idx"
+gd=$(git rev-parse --git-dir)
+git diff "$mb" -- . ':(exclude)spec' > "$gd/cdd-change.diff"
+git ls-files --others --exclude-standard -z -- . ':(exclude)spec' | xargs -0 -r -n1 git diff --no-index -- /dev/null >> "$gd/cdd-change.diff"
+git hash-object "$gd/cdd-change.diff"
 ```
 
-Print `base: <base> (merge-base <first 12 of mb>)`, `fingerprint: <first 12 of the tree>`, then the changed tracked files and the new untracked files.
+Print `base: <base> (merge-base <first 12 of mb>)`, `fingerprint: <first 12 of the object id>`, then the changed tracked files and the new untracked files.
 
 Options, as the commands use them:
-- `--write NAME`: save the diff the reviewers read to `<git-dir>/NAME`: `git diff "$mb" -- . ':(exclude)spec'`, followed, for each new untracked file, by `git diff --no-index -- /dev/null <file>`. With `--since`, save the delta instead (below).
-- `--snapshot NAME`: write the full tree id from the fingerprint step to `<git-dir>/NAME`, so a later re-review can diff against it.
-- `--since NAME`: read the tree id saved in `<git-dir>/NAME` before any `--snapshot` overwrites it, build the current tree as above, and report `git diff --name-only <then> <now> -- . ':(exclude)spec'` and the share of changed lines, from `git diff --numstat <then> <now>` against `git diff --numstat "$mb" <now>` (both with the same exclusion). The delta for `--write` is `git diff <then> <now> -- . ':(exclude)spec'`.
+- `--write NAME`: copy `cdd-change.diff` to `<git-dir>/NAME`: that is the diff the reviewers read. With `--since`, save the delta instead (below).
+- `--snapshot NAME`: record the state of every file in the change set so a later re-review can see what changed since. For each changed tracked file and new untracked file, store its content in git's object store with `git hash-object -w -- <path>` and write one line `<object id> <path>` to `<git-dir>/NAME`; for a deleted file write `deleted <path>`.
+- `--since NAME`: read the lines in `<git-dir>/NAME` before any `--snapshot` overwrites them. For each path in the recorded list or in the current change set, compare the recorded id with `git hash-object -w -- <path>` now (`deleted` if the file is gone). A path whose id differs, or that appears in only one list, is in the delta. The delta diff is `git diff <recorded id> <current id>` for each such path (against `/dev/null` with `git diff --no-index` when one side is missing). Report the delta's files and its share of changed lines: the delta's `git diff --numstat` totals against those of the full change set.
 
 ## D. Interface surface (`IS`)
 
