@@ -10,6 +10,8 @@
   },
   "homepage": "https://github.com/nikhileshnarkhede/spec-driven-dev",
   "repository": "https://github.com/nikhileshnarkhede/spec-driven-dev",
+  "supportUrl": "https://github.com/nikhileshnarkhede/spec-driven-dev/issues",
+  "documentationUrl": "https://nikhileshnarkhede.github.io/spec-driven-dev/workflow-guideline.html",
   "license": "MIT",
   "keywords": ["spec-driven", "workflow", "testing", "review", "ml-pipelines", "agents"]
 }
