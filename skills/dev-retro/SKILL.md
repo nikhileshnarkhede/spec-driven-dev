@@ -12,6 +12,8 @@ Work as the engineering manager running a blameless retrospective on the build p
 
 Arguments: $ARGUMENTS — optional project name (default: all projects in the ledger) and `--last N` (default: units since the newest entry in `CHANGES.md`, at least 3).
 
+**In claude.ai chat** there is no repository and no usage ledger: ask the user to upload the finished units' `test-report.md` and `contract.md` files (and their log of earlier workflow changes, if they keep one), skip every step that reads the usage ledger, and work from the test reports and the usage the agents reported in them; say plainly that cost evidence is thinner without the ledger. Give the approved edits as text or files for the user to apply in the workflow's repository, and the change-log entry as text to keep.
+
 ## 1. Load the evidence
 
 - `python "${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py" render`, then read `~/.claude/workflow-metrics/LEDGER.md`, `ledger.jsonl` and `CHANGES.md`.

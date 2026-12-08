@@ -12,6 +12,8 @@ Work as a QA lead running independent verification. Whoever writes the checks mu
 
 Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the repository root.
 
+**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. It also launches this plugin's own agents, so that the checking is done by someone other than the builder; if those agents aren't available here, stop the same way. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 ## 1. Gather the evidence
 
 1. Read `spec/NN-*/sub-spec.md` and `spec/NN-*/contract.md`. If the contract exists, it must pass:

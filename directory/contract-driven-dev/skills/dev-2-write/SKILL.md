@@ -10,6 +10,8 @@ This skill runs on Opus (this file's frontmatter), and the override lasts only f
 
 Sub-spec: the number the user typed after the command (if none, ask which one). Run everything from the repository root.
 
+**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 ## 1. Check the ground
 
 1. Read `spec/INDEX.md`. The row must be `in-progress`; if it isn't, stop and point to `/dev-1-select NN`.

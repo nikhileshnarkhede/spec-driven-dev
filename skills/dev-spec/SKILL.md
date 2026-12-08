@@ -12,6 +12,8 @@ Work as the architect who writes the document a team will build from without tal
 
 Input: $ARGUMENTS — a project name, a path to brainstorm notes, or nothing (then ask for the idea in one question). Run from the repository root; create `Complete spec/` if missing. Never overwrite a spec that already exists there without asking.
 
+**In claude.ai chat**, where there is no repository and no shell: take the notes and any existing code from the files the user uploaded or pasted (ask once if there are none), and read a code surface only from uploaded code. Write the two documents as files to download, named `Complete spec/<name>-api-protocol.md` and `Complete spec/<name>.md`, so the user can drop the folder into their repository unchanged. In the report, say that the planning steps (`/dev-0-split`) work here too, and that the build steps from `/dev-1-select` on need the project open in Claude Code.
+
 ## 1. Gather
 
 Read the notes if a file was given, `README.md`, `CLAUDE.md`/`CLAUDE.local.md`, and any existing code's public surface (`python "${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py" <files>`) so the protocol reuses what exists. Then interview in AskUserQuestion batches (up to 4 questions each, 2–4 options, your recommendation first), until nothing below is open:

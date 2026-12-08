@@ -77,6 +77,17 @@ The plugin is distributed from this repository's own marketplace, not from Claud
 
 To work on the workflow itself, clone the repository and add your checkout as the marketplace instead (`/plugin marketplace add /path/to/spec-driven-dev`): Claude Code then loads the plugin in place, and edits take effect after `/reload-plugins`.
 
+## Where it works
+
+Through your Claude account, a plugin also appears on claude.ai and in Cowork. The planning half of the workflow works everywhere; the building half needs your project as a git repository with a shell and the plugin's agents, which claude.ai chat doesn't provide (chat also ignores agents and hooks):
+
+| Commands | claude.ai chat | Cowork | Claude Code |
+|---|---|---|---|
+| `/dev-spec`, `/dev-0-split`, `/dev-retro` (planning) | Yes: upload your notes, spec or test reports, download the result | Yes | Yes |
+| `/dev-1-select` to `/dev-6-final`, `/dev-auto`, `/dev-save` (building) | No: the command says so and sends you to Claude Code | Not confirmed yet | Yes |
+
+In chat, a build command checks first and stops with a pointer to Claude Code rather than run a weaker version of itself: a step that can't keep its checks independent would only look as if it passed. This edition's hooks run only in Claude Code and Cowork.
+
 ## Quick start
 
 1. In your project: `git init` (if needed). Either put your finished spec in `Complete spec/<name>.md`, or run `/dev-spec` to turn a brainstorm into an API protocol and a spec whose sections are already the units, in dependency order.

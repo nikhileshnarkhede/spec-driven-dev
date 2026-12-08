@@ -23,6 +23,8 @@ Use the requested path if one was given; otherwise the `.md` file in `Complete s
 
 Templates for the three new files are in the `templates/` folder in this skill's base directory.
 
+**In claude.ai chat**, where there is no repository and no shell of the user's: read the master spec, and its API protocol if there is one, from the files the user uploaded. Write `Complete spec/` and `spec/` (the index, conventions, handoff ledger and every unit folder) in a working folder and hand them back as one zip with the folder structure intact, so the user unpacks it at the repository root. Run step 6's checks on that folder. Skip step 7: tell the user to commit `Complete spec/` and `spec/` on their main branch before the first `/dev-1-select`, which needs Claude Code.
+
 ## 2. Analyse
 
 Read the whole spec (in upgrade mode also every unfinished `sub-spec.md`, the `test-report.md` of every done unit, and the project's `CLAUDE.local.md`), then work out:

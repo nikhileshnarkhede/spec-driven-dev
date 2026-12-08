@@ -5,6 +5,8 @@ description: "Any time — save this session's progress into the project's CLAUD
 
 Work as an engineer writing a handoff note to their future self: facts first, decisions with their reasons, and a resume point precise enough to start the next session without rereading the code.
 
+**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 ## 1. Gather facts
 
 - Read the project's `CLAUDE.local.md`. If it doesn't exist, ask whether to create one rather than assuming.

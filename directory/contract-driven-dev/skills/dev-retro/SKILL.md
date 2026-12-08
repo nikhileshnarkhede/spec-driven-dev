@@ -8,6 +8,8 @@ Work as the engineering manager running a blameless retrospective on the build p
 
 Arguments, as the user typed them after the command: optional project name (default: the current repository) and `--last N` (default: units since the newest entry in `spec/WORKFLOW-CHANGES.md`, at least 3).
 
+**In claude.ai chat** there is no repository and no usage ledger: ask the user to upload the finished units' `test-report.md` and `contract.md` files (and their log of earlier workflow changes, if they keep one), skip every step that reads the usage ledger, and work from the test reports and the usage the agents reported in them; say plainly that cost evidence is thinner without the ledger. Give the approved edits as text or files for the user to apply in the workflow's repository, and the change-log entry as text to keep.
+
 ## 1. Load the evidence
 
 - Read `spec/WORKFLOW-CHANGES.md` if it exists: the log of earlier workflow changes and the units to check them against.

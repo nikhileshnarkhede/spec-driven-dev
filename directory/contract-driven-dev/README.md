@@ -44,9 +44,20 @@ Install this edition from Claude's plugin directory. The full edition installs f
 
 Install one edition or the other, not both: they share their command names.
 
+## Where it works
+
+This edition installs on claude.ai, in Cowork and in Claude Code. The planning half of the workflow works everywhere; the building half needs your project as a git repository with a shell and the plugin's agents, which claude.ai chat doesn't provide:
+
+| Commands | claude.ai chat | Cowork | Claude Code |
+|---|---|---|---|
+| `/dev-spec`, `/dev-0-split`, `/dev-retro` (planning) | Yes: upload your notes, spec or test reports, download the result | Yes | Yes |
+| `/dev-1-select` to `/dev-6-final`, `/dev-auto`, `/dev-save` (building) | No: the command says so and sends you to Claude Code | Not confirmed yet | Yes |
+
+In chat, a build command checks first and stops with a pointer to Claude Code rather than run a weaker version of itself.
+
 ## Requirements
 
-Claude Code with access to Opus and Sonnet, git, and your project's test framework. The workflow assumes the project's tests run in a container the project ships; `/dev-0-split` makes it the first unit when there is none.
+For the building half: Claude Code with access to Opus and Sonnet, git, and your project's test framework. The workflow assumes the project's tests run in a container the project ships; `/dev-0-split` makes it the first unit when there is none.
 
 ## License
 

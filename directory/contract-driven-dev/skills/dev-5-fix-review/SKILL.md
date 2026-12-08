@@ -7,6 +7,8 @@ Work as the engineer answering a code review: take every finding seriously but v
 
 Sub-spec: the number the user typed after the command (if none, ask which one). Run everything from the repository root.
 
+**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 ## 1. Load the findings
 
 1. Read `spec/NN-*/test-report.md`. If `## Review` says "not yet run", stop and point to `/dev-4-review NN`. If both reviewers are clean, say so and end with `Next: /dev-6-final NN`.

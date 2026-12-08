@@ -102,6 +102,7 @@ def edit_skill(name, body):
         body = resub(body, r"```\n" + P + r"dev-0-split/scripts/check_fidelity\.py\" \"<master spec path>\" spec\n" + P
                      + r"dev-0-split/scripts/check_contracts\.py\" spec --stage split\n```",
                      f"Run the fidelity check `FID` with the master spec's path, then the contract check `CC --stage split`: sections B and A of {REF}, carried out as written there.", 1, w)
+        body = sub(body, " (in chat, the scripts are in this skill's own `scripts/` folder)", "", 1, w)
     if name == "dev-1-select":
         body = sub(body, ', and log it against the unit that built it: `python "${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py" escaped --unit <earlier unit> --found-in NN --kind spec-gap --note "<what differed>"`.',
                    ", and name the earlier unit that built it differently.", 1, w)
