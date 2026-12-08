@@ -17,7 +17,7 @@ cat > 'spec/INDEX.md' <<'CDD_EOF'
 
 | # | Title | Folder | Depends on | Status |
 |---|---|---|---|---|
-| 01 | Add | 01-add | none | not-started |
+| 01 | Add | spec/01-add/ | none | not-started |
 CDD_EOF
 mkdir -p "$(dirname 'spec/CONVENTIONS.md')"
 cat > 'spec/CONVENTIONS.md' <<'CDD_EOF'

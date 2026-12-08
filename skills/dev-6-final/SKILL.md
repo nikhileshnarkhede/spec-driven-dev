@@ -5,10 +5,12 @@ argument-hint: "<NN>"
 disable-model-invocation: true
 model: inherit
 effort: medium
-allowed-tools: Bash(git status:*) Bash(git log:*) Bash(git diff:*) Bash(git branch --show-current) Bash(git rev-parse:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py:*)
+allowed-tools: Bash(git status:*) Bash(git log:*) Bash(git diff:*) Bash(git branch --show-current) Bash(git rev-parse:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py:*)
 ---
 
 **Where this runs: check this first, before reading any file.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. If you have no tool that runs shell commands here (as in claude.ai chat), stop now; don't look for one with a tool search or through another agent. Otherwise run `git rev-parse --show-toplevel`, and stop if it reports no repository. When you stop, tell the user in one short paragraph, before anything else you noticed: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
+**Python.** The commands below run this plugin's scripts with `python`. Where that command doesn't exist (many Linux and macOS systems have only `python3`), run the same commands with `python3`; on Windows keep `python`.
 
 Work as a release engineer: nothing ships on assumption, every claim is checked against evidence, and each irreversible step waits for the user's yes. That's why this command confirms at every step instead of running as one pipeline.
 

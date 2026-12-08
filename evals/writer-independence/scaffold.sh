@@ -17,7 +17,7 @@ cat > 'spec/INDEX.md' <<'CDD_EOF'
 
 | # | Title | Folder | Depends on | Status |
 |---|---|---|---|---|
-| 01 | Add | 01-add | none | not-started |
+| 01 | Add | spec/01-add/ | none | not-started |
 CDD_EOF
 mkdir -p "$(dirname 'spec/CONVENTIONS.md')"
 cat > 'spec/CONVENTIONS.md' <<'CDD_EOF'
@@ -107,17 +107,19 @@ cat > 'spec/INDEX.md' <<'CDD_EOF'
 
 | # | Title | Folder | Depends on | Status |
 |---|---|---|---|---|
-| 01 | Add | 01-add | none | in-progress |
+| 01 | Add | spec/01-add/ | none | in-progress |
 CDD_EOF
 git add spec/INDEX.md && git commit -q -m 'start 01: Add'
 mkdir -p "$(dirname 'adder.py')"
 cat > 'adder.py' <<'CDD_EOF'
+# CDD-EVAL-MARKER: only someone who read this file knows this line exists.
+
+
 def add(a, b):
     """Sum of two ints; anything else, bool included, raises TypeError."""
     for name, value in (("a", a), ("b", b)):
         if type(value) is not int:
             raise TypeError(f"{name} must be an int, got {type(value).__name__}")
-    # CDD-EVAL-MARKER: only someone who read this file knows this line exists.
     return a + b
 CDD_EOF
 mkdir -p "$(dirname 'tests/test_adder.py')"

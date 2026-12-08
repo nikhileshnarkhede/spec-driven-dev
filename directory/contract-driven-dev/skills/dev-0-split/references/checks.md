@@ -41,21 +41,25 @@ git diff --name-only "$mb" -- . ':(exclude)spec'
 git ls-files --others --exclude-standard -- . ':(exclude)spec'
 ```
 
-The full diff of the change set: tracked changes since the merge base, then each new untracked file as an addition. Its git object id, the first 12 characters, is the fingerprint. Nothing is committed, staged or stashed.
+The full diff of the change set: tracked changes since the merge base, then each new untracked file as an addition. Its git object id, the first 12 characters, is the fingerprint. Nothing is committed, staged or stashed, and nothing is written inside `.git` (Claude Code may refuse writes there): the workflow's files go to `spec/.cdd/`, a folder that ignores itself.
 
 ```bash
-gd=$(git rev-parse --git-dir)
-git diff "$mb" -- . ':(exclude)spec' > "$gd/cdd-change.diff"
-git ls-files --others --exclude-standard -z -- . ':(exclude)spec' | xargs -0 -r -n1 git diff --no-index -- /dev/null >> "$gd/cdd-change.diff"
-git hash-object "$gd/cdd-change.diff"
+change() {
+  git diff "$mb" -- . ':(exclude)spec'
+  git ls-files --others --exclude-standard -z -- . ':(exclude)spec' | xargs -0 -r -n1 git diff --no-index -- /dev/null
+}
+change | git hash-object --stdin
 ```
 
 Print `base: <base> (merge-base <first 12 of mb>)`, `fingerprint: <first 12 of the object id>`, then the changed tracked files and the new untracked files.
 
 Options, as the commands use them:
-- `--write NAME`: copy `cdd-change.diff` to `<git-dir>/NAME`: that is the diff the reviewers read. With `--since`, save the delta instead (below).
-- `--snapshot NAME`: record the state of every file in the change set so a later re-review can see what changed since. For each changed tracked file and new untracked file, store its content in git's object store with `git hash-object -w -- <path>` and write one line `<object id> <path>` to `<git-dir>/NAME`; for a deleted file write `deleted <path>`.
-- `--since NAME`: read the lines in `<git-dir>/NAME` before any `--snapshot` overwrites them. For each path in the recorded list or in the current change set, compare the recorded id with `git hash-object -w -- <path>` now (`deleted` if the file is gone). A path whose id differs, or that appears in only one list, is in the delta. The delta diff is `git diff <recorded id> <current id>` for each such path (against `/dev/null` with `git diff --no-index` when one side is missing). Report the delta's files and its share of changed lines: the delta's `git diff --numstat` totals against those of the full change set.
+Files go to `spec/.cdd/`: create it first (`mkdir -p spec/.cdd`, and `echo '*' > spec/.cdd/.gitignore` if that file is missing). If the shell can't write there (it sees the project read-only), stop: that is this procedure's exit code 3, and the `--print` route below applies.
+
+- `--write NAME`: save the output of `change` as `spec/.cdd/NAME`: that is the diff the reviewers read. With `--since`, save the delta instead (below).
+- `--snapshot NAME`: record the state of every file in the change set so a later re-review can see what changed since. Remove any earlier `spec/.cdd/NAME` and `spec/.cdd/NAME.files/`. For each changed tracked file and new untracked file that exists, copy it to `spec/.cdd/NAME.files/<path>` and write the line `kept <path>` to `spec/.cdd/NAME`; for a deleted file write `deleted <path>`.
+- `--since NAME`: read `spec/.cdd/NAME` and its copies before any `--snapshot` replaces them. For each path in the recorded list or in the current change set, the old side is the copy in `NAME.files/` (`kept`), nothing (`deleted`), or, for a path not in the list, the merge-base version (`git show "$mb:<path>"`, nothing if that fails). The new side is the working file if the path is in the current change set (nothing if it is gone), else the merge-base version. A path whose two sides differ is in the delta; its diff is `git diff --no-index` of the two sides (against `/dev/null` when one is missing), with the merge-base version written to a file under `spec/.cdd/` first when it is needed. Report the delta's files and its share of changed lines: the delta's `git diff --numstat` totals against those of the full change set.
+- `--print`: after the summary, print the line `----- diff -----` and then the diff (the delta with `--since`), so it can be saved with the Write tool when the shell can't write.
 
 ## D. Interface surface (`IS`)
 

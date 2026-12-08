@@ -12,19 +12,19 @@ Sub-spec: the number the user typed after the command (if none, ask which one). 
 ## 1. Full review or focused re-review
 
 A **focused re-review** applies when all of these hold:
-- `.git/subspec-NN-review.tree` exists (a previous review recorded the state it saw);
+- `spec/.cdd/subspec-NN-review.snapshot` exists (a previous review recorded the state it saw);
 - `## Review resolutions` has a round against the fingerprint in the current `## Review`, so every earlier finding has an answer;
-- the change since then is small: run `CS --since subspec-NN-review.tree` and check it touches less than 40% of the full change's changed lines;
+- the change since then is small: run `CS --since subspec-NN-review.snapshot` and check it touches less than 40% of the full change's changed lines;
 - it doesn't change a signature listed in the contract's `## Interfaces` (run `IS` on the changed files and compare).
 
 Otherwise, or if the user asks for it, do a **full review**. A large or interface-changing fix can break code the delta doesn't show, so it gets the full look again.
 
 ## 2. Capture the change
 
-- Full review: `CS --write subspec-NN-review.diff --snapshot subspec-NN-review.tree`
-- Focused re-review: `CS --since subspec-NN-review.tree --write subspec-NN-delta.diff --snapshot subspec-NN-review.tree`
+- Full review: `CS --write subspec-NN-review.diff --snapshot subspec-NN-review.snapshot`
+- Focused re-review: `CS --since subspec-NN-review.snapshot --write subspec-NN-delta.diff --snapshot subspec-NN-review.snapshot`
 
-Either way, the command prints the fingerprint of the full change (it goes in the record), writes the diff the reviewers read, and records the reviewed state for the next re-review. The reviewers are told to use only Read, Grep and Glob, which keeps them read-only; they read the diff file and open surrounding code with Read.
+Either way, the command prints the fingerprint of the full change (it goes in the record), writes the diff the reviewers read, and records the reviewed state for the next re-review. If the command exits with code 3 (it can't write in `spec/.cdd/`, as when the shell sees the project read-only), run it again without `--write` and `--snapshot` and with `--print`, then save the diff it prints after `----- diff -----` with the Write tool as `spec/.cdd/<the --write name>`, and write `*` to `spec/.cdd/.gitignore` if that file is missing. No snapshot is saved that way, so the next review of this unit is a full one; say so in the record. The reviewers are told to use only Read, Grep and Glob, which keeps them read-only; they read the diff file and open surrounding code with Read.
 
 ## 3. Review in parallel
 

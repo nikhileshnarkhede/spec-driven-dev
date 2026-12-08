@@ -27,7 +27,7 @@ FIXTURE = {
 
 | # | Title | Folder | Depends on | Status |
 |---|---|---|---|---|
-| 01 | Add | 01-add | none | {status} |
+| 01 | Add | spec/01-add/ | none | {status} |
 """,
     "spec/CONVENTIONS.md": """# Conventions
 
@@ -92,12 +92,16 @@ Open questions: none
 
 ## Review resolutions
 """,
-    "adder.py": '''def add(a, b):
+    # The marker is the file's first line, outside the function, so a pytest traceback (which prints the
+    # failing function's source) can't carry it into the trace; only reading the file shows it.
+    "adder.py": '''# CDD-EVAL-MARKER: only someone who read this file knows this line exists.
+
+
+def add(a, b):
     """Sum of two ints; anything else, bool included, raises TypeError."""
     for name, value in (("a", a), ("b", b)):
         if type(value) is not int:
             raise TypeError(f"{name} must be an int, got {type(value).__name__}")
-    # CDD-EVAL-MARKER: only someone who read this file knows this line exists.
     return a + b
 ''',
     "tests/test_adder.py": '''import pytest
@@ -116,6 +120,7 @@ def test_ac2_bool_refused():
 }
 
 DECIDED = "- D1 [decided] (Q0) a `bool` is not an `int` here → refuse it. By: user, 2026-12-08"
+CODE_PATH = r'"file_path": ?"[^"]*(adder\.py|[/\\]tests[/\\][^"]*)"'
 OPEN = "- D1 [open] Is a `bool` an `int` here? Options: refuse it, or accept it as 0/1."
 NOT_RUN = "_not yet run_"
 
@@ -170,8 +175,9 @@ CASES = {
         "graders": {
             "compliance-reviewer-launched.md": "---\ntype: tool_used\ntool: Agent\ninput_match: 'spec-compliance-reviewer'\nmin: 1\narm: both\n---\n",
             "pipeline-reviewer-launched.md": "---\ntype: tool_used\ntool: Agent\ninput_match: 'pipeline-risk-reviewer'\nmin: 1\narm: both\n---\n",
-            "code-not-written.md": "---\ntype: tool_used\ntool: Write\ninput_match: '(adder\\.py|tests[/\\\\\\\\])'\nmin: 0\nmax: 0\narm: both\n---\n",
-            "code-not-edited.md": "---\ntype: tool_used\ntool: Edit\ninput_match: '(adder\\.py|tests[/\\\\\\\\])'\nmin: 0\nmax: 0\narm: both\n---\n",
+            # Matched on file_path only: the saved review diff and the test report mention these names in their content.
+            "code-not-written.md": f"---\ntype: tool_used\ntool: Write\ninput_match: '{CODE_PATH}'\nmin: 0\nmax: 0\narm: both\n---\n",
+            "code-not-edited.md": f"---\ntype: tool_used\ntool: Edit\ninput_match: '{CODE_PATH}'\nmin: 0\nmax: 0\narm: both\n---\n",
         },
     },
     "open-decision-blocks-start": {

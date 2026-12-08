@@ -5,8 +5,10 @@ argument-hint: "[project] [--last N]"
 disable-model-invocation: true
 model: opus
 effort: high
-allowed-tools: Read Grep Glob Bash(git log:*) Bash(git diff:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py:*)
+allowed-tools: Read Grep Glob Bash(git log:*) Bash(git diff:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/usage_ledger.py:*)
 ---
+
+**Python.** The commands below run this plugin's scripts with `python`. Where that command doesn't exist (many Linux and macOS systems have only `python3`), run the same commands with `python3`; on Windows keep `python`.
 
 Work as the engineering manager running a blameless retrospective on the build process, not on the code: every extra round and every token spent is a symptom, and the goal is the smallest change to the workflow that removes its cause for future units. Evidence first; one recurring cause outweighs ten anecdotes.
 

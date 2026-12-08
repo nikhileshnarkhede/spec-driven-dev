@@ -1,7 +1,7 @@
 {
   "name": "contract-driven-dev",
   "displayName": "Contract-Driven Dev",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "icon": "./.claude-plugin/icon.png",
   "description": "Build a project from one complete spec, one sub-spec at a time: build contracts settled before code, an independent test writer and runner, two read-only reviewers, and an unattended build loop.",
   "author": {

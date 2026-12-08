@@ -5,10 +5,12 @@ argument-hint: "<NN>"
 disable-model-invocation: true
 model: inherit
 effort: low
-allowed-tools: Bash(git status:*) Bash(git log:*) Bash(git diff:*) Bash(git branch --show-current) Bash(git rev-parse:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py:*)
+allowed-tools: Bash(git status:*) Bash(git log:*) Bash(git diff:*) Bash(git branch --show-current) Bash(git rev-parse:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py:*)
 ---
 
 **Where this runs: check this first, before reading any file.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. It also launches this plugin's own agents, so that the checking is done by someone other than the builder; if those agents aren't available here, stop the same way. If you have no tool that runs shell commands here (as in claude.ai chat), stop now; don't look for one with a tool search or through another agent. Otherwise run `git rev-parse --show-toplevel`, and stop if it reports no repository. When you stop, tell the user in one short paragraph, before anything else you noticed: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
+**Python.** The commands below run this plugin's scripts with `python`. Where that command doesn't exist (many Linux and macOS systems have only `python3`), run the same commands with `python3`; on Windows keep `python`.
 
 Work as a review coordinator: give two independent reviewers the change and the documents it must satisfy, keep their findings separate, and record them against the exact code state reviewed.
 
@@ -17,19 +19,19 @@ Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the reposito
 ## 1. Full review or focused re-review
 
 A **focused re-review** applies when all of these hold:
-- `.git/subspec-NN-review.tree` exists (a previous review recorded the state it saw);
+- `spec/.cdd/subspec-NN-review.snapshot` exists (a previous review recorded the state it saw);
 - `## Review resolutions` has a round against the fingerprint in the current `## Review`, so every earlier finding has an answer;
-- the change since then is small: run `CS --since subspec-NN-review.tree` and check it touches less than 40% of the full change's changed lines;
+- the change since then is small: run `CS --since subspec-NN-review.snapshot` and check it touches less than 40% of the full change's changed lines;
 - it doesn't change a signature listed in the contract's `## Interfaces` (run `interface_surface.py` from `dev-3-test/scripts` on the changed files and compare).
 
 Otherwise, or if the user asks for it, do a **full review**. A large or interface-changing fix can break code the delta doesn't show, so it gets the full look again.
 
 ## 2. Capture the change
 
-- Full review: `CS --write subspec-NN-review.diff --snapshot subspec-NN-review.tree`
-- Focused re-review: `CS --since subspec-NN-review.tree --write subspec-NN-delta.diff --snapshot subspec-NN-review.tree`
+- Full review: `CS --write subspec-NN-review.diff --snapshot subspec-NN-review.snapshot`
+- Focused re-review: `CS --since subspec-NN-review.snapshot --write subspec-NN-delta.diff --snapshot subspec-NN-review.snapshot`
 
-Either way, the command prints the fingerprint of the full change (it goes in the record), writes the diff the reviewers read, and records the reviewed state for the next re-review. The reviewers have no shell, which keeps them strictly read-only; they read the diff file and open surrounding code with Read.
+Either way, the command prints the fingerprint of the full change (it goes in the record), writes the diff the reviewers read, and records the reviewed state for the next re-review. If the command exits with code 3 (it can't write in `spec/.cdd/`, as when the shell sees the project read-only), run it again without `--write` and `--snapshot` and with `--print`, then save the diff it prints after `----- diff -----` with the Write tool as `spec/.cdd/<the --write name>`, and write `*` to `spec/.cdd/.gitignore` if that file is missing. No snapshot is saved that way, so the next review of this unit is a full one; say so in the record. The reviewers have no shell, which keeps them strictly read-only; they read the diff file and open surrounding code with Read.
 
 ## 3. Review in parallel
 

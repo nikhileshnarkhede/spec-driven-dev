@@ -81,8 +81,13 @@ def resub(text, pattern, new, count, where=""):
 P = re.escape('python "${CLAUDE_PLUGIN_ROOT}/skills/')
 
 
+PY_NOTE = ("**Python.** The commands below run this plugin's scripts with `python`. Where that command doesn't exist "
+           "(many Linux and macOS systems have only `python3`), run the same commands with `python3`; on Windows keep `python`.\n\n")
+
+
 def common(text, where):
     """Script calls shared by several skills, fenced or inline."""
+    text = text.replace(PY_NOTE, "")  # the edition runs no plugin scripts
     text = re.sub(r"```\n\s*" + P + r"dev-0-split/scripts/check_contracts\.py\" spec (--unit NN )?--stage (\w+)\n\s*```",
                   lambda m: f"the contract check `CC {m.group(1) or ''}--stage {m.group(2)}` (section A of {REF}, carried out as written there)", text)
     text = re.sub(r"```\n\s*" + P + r"dev-3-test/scripts/changeset\.py\"\n\s*```",
@@ -133,7 +138,7 @@ def edit_skill(name, body):
                      f"Abbreviations: `CC` = the contract check for unit NN, `CS` = the change-set procedure, `IS` = the interface surface: sections A, C and D of {REF}, carried out as written there.", 1, w)
         body = resub(body, r"Where the built code differs, correct the contract and log it: `LEDGER escaped .*?`\.",
                      "Where the built code differs, correct the contract and note it in the run log, naming the unit that built it.", 1, w)
-        body = sub(body, "Write the change set's paths, one per line, to `<git-dir>/verification-writer-denylist`, then launch `spec-verification-writer`",
+        body = sub(body, "Write the change set's paths, one per line, to `spec/.cdd/verification-writer-denylist`, then launch `spec-verification-writer`",
                    "Launch `spec-verification-writer`", 1, w)
         body = sub(body, " Delete the denylist as soon as the writer returns (and recreate it around every later writer launch).",
                    " This edition has no hook that keeps the writer out of the implementation, so every writer brief says it must not open, read or grep the change set's files or the implementer's tests.", 1, w)

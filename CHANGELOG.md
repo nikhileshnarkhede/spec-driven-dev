@@ -4,6 +4,18 @@ All notable changes to this workflow. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-08
+
+### Fixed
+
+- **Nothing is written inside `.git` any more.** The first run of the shell eval cases showed Claude Code refusing writes into `.git/`, from the Write tool and from the shell, so `/dev-3-test` could not place the writer's denylist and `/dev-4-review` could not save its diff and snapshot; both stopped before launching their agents. `changeset.py` now keeps its diffs and snapshots in `spec/.cdd/`, a folder holding its own `.gitignore` (`*`), so git never sees it and the fingerprint (which leaves out `spec/`) is unchanged. Snapshots are copies of the changed files rather than git tree objects, so nothing goes into git's object store either. The writer's denylist lives there too, and the writer guard now also keeps the writer out of `spec/.cdd/`, whose review diffs hold the implementation. A snapshot left in `.git` by an earlier version is not read: the next review of that unit is a full one. The directory edition's change-set procedure (`checks.md`, section C) moves the same way and computes the fingerprint from a pipe, without writing a file.
+- **Where the shell can't write in the project at all**, `changeset.py --write/--snapshot` exits with code 3 and says so; `/dev-4-review` and `/dev-auto` then run it with the new `--print`, save the printed diff with the Write tool, and record that no snapshot was kept, so the next review is full.
+- **The hooks run on Linux and macOS.** They called `python`, which many Linux and macOS systems don't have, so on Ubuntu all four hooks failed to start and the two independence guards were not running. Each hook is now a shell command that uses `python3` everywhere but Windows and `python` on Windows (where `python3` is often a Microsoft Store stub). The skills say the same for the commands they run, and their `allowed-tools` list a `python3` form beside each `python` one.
+
+### Added
+
+- **Shell eval cases run and pass.** On WSL2 Ubuntu, Claude Code 2.1.339, 3 runs per arm: full edition `chat-refusal` 1.00 with the plugin against 0.50 without, `open-decision-blocks-start` 1.00 / 0.89, `reviewers-read-only` 1.00 / 0.50, `stale-report-blocks-commit` 1.00 / 1.00, `writer-independence` 0.89 / 0.33; directory edition 1.00 with the plugin on all five (without: 0.50, 1.00, 0.50, 1.00, 0.33). The one miss was a single run whose trace contained the implementation marker; it did not recur in four further runs, and the writer can't read the file (no shell, and the guard refuses Read and Grep on it), so the likely source is a pytest traceback, which prints the failing function's source: the marker now sits on the file's first line, outside the function. Fixes to the cases: the fixture's `spec/INDEX.md` gives the folder as `spec/01-add/` (the contract check looked in the wrong place), and the code-not-edited graders match the tool call's `file_path` only, since the saved review diff and the test report mention the code files in their content. Total eval spend for this release about $17.
+
 ## [0.5.2] - 2026-12-08
 
 ### Fixed

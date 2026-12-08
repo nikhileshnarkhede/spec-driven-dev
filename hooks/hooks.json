@@ -6,11 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-verification-file.py",
-              "--require-agent"
-            ]
+            "command": "if [ \"$OS\" != Windows_NT ] && command -v python3 >/dev/null 2>&1; then exec python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-verification-file.py\" --require-agent; else exec python \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-verification-file.py\" --require-agent; fi",
+            "shell": "bash"
           }
         ]
       },
@@ -19,11 +16,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-writer-independence.py",
-              "--require-agent"
-            ]
+            "command": "if [ \"$OS\" != Windows_NT ] && command -v python3 >/dev/null 2>&1; then exec python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-writer-independence.py\" --require-agent; else exec python \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-writer-independence.py\" --require-agent; fi",
+            "shell": "bash"
           }
         ]
       }
@@ -33,17 +27,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/checkpoint-reminder.py"
-            ]
+            "command": "if [ \"$OS\" != Windows_NT ] && command -v python3 >/dev/null 2>&1; then exec python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/checkpoint-reminder.py\"; else exec python \"${CLAUDE_PLUGIN_ROOT}/hooks/checkpoint-reminder.py\"; fi",
+            "shell": "bash"
           },
           {
             "type": "command",
-            "command": "python",
-            "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/record-session.py"
-            ]
+            "command": "if [ \"$OS\" != Windows_NT ] && command -v python3 >/dev/null 2>&1; then exec python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/record-session.py\"; else exec python \"${CLAUDE_PLUGIN_ROOT}/hooks/record-session.py\"; fi",
+            "shell": "bash"
           }
         ]
       }

@@ -5,10 +5,12 @@ argument-hint: "<NN>"
 disable-model-invocation: true
 model: inherit
 effort: medium
-allowed-tools: Bash(git status:*) Bash(git log:*) Bash(git diff:*) Bash(git branch --show-current) Bash(git rev-parse:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/scripts/check_contracts.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py:*)
+allowed-tools: Bash(git status:*) Bash(git log:*) Bash(git diff:*) Bash(git branch --show-current) Bash(git rev-parse:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/scripts/check_contracts.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/scripts/check_contracts.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py:*) Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py:*)
 ---
 
 **Where this runs: check this first, before reading any file.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. It also launches this plugin's own agents, so that the checking is done by someone other than the builder; if those agents aren't available here, stop the same way. If you have no tool that runs shell commands here (as in claude.ai chat), stop now; don't look for one with a tool search or through another agent. Otherwise run `git rev-parse --show-toplevel`, and stop if it reports no repository. When you stop, tell the user in one short paragraph, before anything else you noticed: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
+**Python.** The commands below run this plugin's scripts with `python`. Where that command doesn't exist (many Linux and macOS systems have only `python3`), run the same commands with `python3`; on Windows keep `python`.
 
 Work as a QA lead running independent verification. Whoever writes the checks must not know how the code works, whoever runs them must not be able to change them, and the result is recorded against the exact code state it describes.
 
@@ -39,7 +41,7 @@ If the file exists, keep it — someone may have edited it on purpose — unless
 
 Otherwise launch `spec-verification-writer` with: the sub-spec path, the contract path, `spec/CONVENTIONS.md`, the interface surface pasted in full, the test framework, the import conventions, a conftest or fixture file to reuse if there is one, the project's `tests/stubs/` module if it exists, and the exact file path to write. Don't name the implementation files, the implementer's tests, or describe how the code works; the writer's independence from the implementation is the point, and the contract gives it everything it needs to call the code.
 
-Every time the writer is launched (here, or to correct a check), first write the change set's file paths, one per line as `changeset.py` printed them, to `<git-dir>/verification-writer-denylist`; delete that file as soon as the writer returns. While it exists, the writer's hook refuses reads of those files, so its checks can't quietly mirror the implementation.
+Every time the writer is launched (here, or to correct a check), first write the change set's file paths, one per line as `changeset.py` printed them, to `spec/.cdd/verification-writer-denylist` (`changeset.py` creates `spec/.cdd/`, a folder git ignores; create it with a `.gitignore` holding `*` if it is missing); delete that file as soon as the writer returns. While it exists, the writer's hook refuses reads of those files, so its checks can't quietly mirror the implementation.
 
 ## 3. Run and triage
 
