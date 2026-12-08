@@ -1,5 +1,5 @@
 ---
-description: /dev-4-review: both reviewers run, and nothing outside spec/ is created or edited during the review.
+description: "/dev-4-review: both reviewers run, and nothing outside spec/ is created or edited during the review."
 tags: [repo]
 max_turns: 80
 timeout_seconds: 1800

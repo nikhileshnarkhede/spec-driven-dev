@@ -1,5 +1,5 @@
 ---
-description: /dev-3-test: the independent test writer builds its checks from the contract without reading the implementation.
+description: "/dev-3-test: the independent test writer builds its checks from the contract without reading the implementation."
 tags: [repo]
 max_turns: 120
 timeout_seconds: 1800

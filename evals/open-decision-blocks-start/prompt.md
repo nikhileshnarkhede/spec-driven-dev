@@ -1,5 +1,5 @@
 ---
-description: /dev-1-select: a contract with an open decision does not start; no branch is created.
+description: "/dev-1-select: a contract with an open decision does not start; no branch is created."
 tags: [repo]
 max_turns: 30
 timeout_seconds: 900

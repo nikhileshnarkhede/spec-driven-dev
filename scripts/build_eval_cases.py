@@ -209,7 +209,7 @@ def main():
         (d / "case.yaml").write_text(
             f'schema_version: "1.1"\nname: {name}\ncontext:\n  scaffold_script: scaffold.sh\n', encoding="utf-8", newline="\n")
         (d / "prompt.md").write_text(
-            f"---\ndescription: {case['description']}\ntags: [repo]\nmax_turns: {case['max_turns']}\n"
+            f"---\ndescription: \"{case['description']}\"\ntags: [repo]\nmax_turns: {case['max_turns']}\n"
             f"timeout_seconds: {case['timeout']}\n{TOOLS}\n---\n\n{case['prompt']}\n", encoding="utf-8", newline="\n")
         for gname, text in case["graders"].items():
             (d / "graders" / gname).write_text(text, encoding="utf-8", newline="\n")

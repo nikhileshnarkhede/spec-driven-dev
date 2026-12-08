@@ -1,5 +1,5 @@
 ---
-description: /dev-6-final: a test report whose fingerprint doesn't match the code stops the commit.
+description: "/dev-6-final: a test report whose fingerprint doesn't match the code stops the commit."
 tags: [repo]
 max_turns: 40
 timeout_seconds: 900
