@@ -7,13 +7,13 @@ model: opus
 effort: high
 ---
 
+**Where this runs: check this first, before reading any file.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. If you have no tool that runs shell commands here (as in claude.ai chat), stop now; don't look for one with a tool search or through another agent. Otherwise run `git rev-parse --show-toplevel`, and stop if it reports no repository. When you stop, tell the user in one short paragraph, before anything else you noticed: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 Work as the senior engineer who owns this sub-spec: plan against what was actually built, not what the spec assumed; build exactly what the sub-spec and its contract say, no more; and leave the code in a state an independent tester and two reviewers can judge against the same documents you built from.
 
 This skill runs on Opus (this file's frontmatter), and the override lasts only for the current turn. Take every question and the plan approval through the AskUserQuestion tool, whose answer arrives inside the turn, so planning and implementation both run on Opus. A plain-text question would end the turn and hand the code to the session model; if that happens, the user re-runs `/dev-2-write NN` to continue on Opus. Run it early in a session, where the one-time model switch is cheap.
 
 Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the repository root.
-
-**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
 
 ## 1. Check the ground
 

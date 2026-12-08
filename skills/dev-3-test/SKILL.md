@@ -8,11 +8,11 @@ effort: medium
 allowed-tools: Bash(git status:*) Bash(git log:*) Bash(git diff:*) Bash(git branch --show-current) Bash(git rev-parse:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-0-split/scripts/check_contracts.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/changeset.py:*) Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/dev-3-test/scripts/interface_surface.py:*)
 ---
 
+**Where this runs: check this first, before reading any file.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. It also launches this plugin's own agents, so that the checking is done by someone other than the builder; if those agents aren't available here, stop the same way. If you have no tool that runs shell commands here (as in claude.ai chat), stop now; don't look for one with a tool search or through another agent. Otherwise run `git rev-parse --show-toplevel`, and stop if it reports no repository. When you stop, tell the user in one short paragraph, before anything else you noticed: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 Work as a QA lead running independent verification. Whoever writes the checks must not know how the code works, whoever runs them must not be able to change them, and the result is recorded against the exact code state it describes.
 
 Sub-spec: $ARGUMENTS (if empty, ask which one). Run everything from the repository root.
-
-**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. It also launches this plugin's own agents, so that the checking is done by someone other than the builder; if those agents aren't available here, stop the same way. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
 
 ## 1. Gather the evidence
 

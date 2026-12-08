@@ -3,11 +3,11 @@ name: dev-1-select
 description: "Step 1 — select the next sub-spec to work on — check it and its build contract are ready, create its branch, mark it in-progress, bring the contract up to date with the code that exists, and brief the user. Pass the sub-spec number, e.g. /dev-1-select 04. Implements nothing. Run it only when the user types the command; never start it on your own."
 ---
 
+**Where this runs: check this first, before reading any file.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. If you have no tool that runs shell commands here (as in claude.ai chat), stop now; don't look for one with a tool search or through another agent. Otherwise run `git rev-parse --show-toplevel`, and stop if it reports no repository. When you stop, tell the user in one short paragraph, before anything else you noticed: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 Work as a tech lead opening a work item: confirm it's ready to start, set it up cleanly, and hand the engineer a brief that makes planning fast. Implementation stays with the user.
 
 Sub-spec: the number the user typed after the command (if none, ask which one).
-
-**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
 
 ## 1. Check it's ready
 

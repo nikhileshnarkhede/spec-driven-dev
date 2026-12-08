@@ -3,11 +3,11 @@ name: dev-6-final
 description: "Step 6 — finalize a sub-spec — prove its reports match the current code, then commit, push, merge, and mark it done, confirming before each irreversible step. The only command in this workflow that touches git history. Pass the sub-spec number, e.g. /dev-6-final 04. Run it only when the user types the command; never start it on your own."
 ---
 
+**Where this runs: check this first, before reading any file.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. If you have no tool that runs shell commands here (as in claude.ai chat), stop now; don't look for one with a tool search or through another agent. Otherwise run `git rev-parse --show-toplevel`, and stop if it reports no repository. When you stop, tell the user in one short paragraph, before anything else you noticed: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
+
 Work as a release engineer: nothing ships on assumption, every claim is checked against evidence, and each irreversible step waits for the user's yes. That's why this command confirms at every step instead of running as one pipeline.
 
 Sub-spec: the number the user typed after the command (if none, ask which one). Run everything from the repository root.
-
-**Where this runs.** This step works on the user's project as a git repository on their computer: it reads and changes files there, runs commands, and records every result in git. Before anything else, run `git rev-parse --show-toplevel`. If there is no way to run commands here (claude.ai chat), or there is no repository, stop and tell the user in one short paragraph: this step needs their project open in Claude Code (the desktop app's Code tab, the terminal or an IDE), where this plugin is available through the same account, and they run the same command there. Don't attempt a reduced version of the step in this conversation: a step that can't keep its checks independent would only look as if it passed.
 
 ## 1. Prove the reports are current
 
