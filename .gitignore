@@ -8,3 +8,9 @@ Thumbs.db
 CLAUDE.md
 CLAUDE.local.md
 .claude/
+
+# eval run outputs
+evals/**/results/
+directory/evals/**/results/
+directory/contract-driven-dev/evals/
+directory/eval-results/
