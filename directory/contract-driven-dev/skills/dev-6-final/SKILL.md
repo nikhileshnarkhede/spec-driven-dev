@@ -18,13 +18,13 @@ Sub-spec: the number the user typed after the command (if none, ask which one). 
 5. **Handoffs.** Every `open` row in `spec/HANDOFFS.md` addressed to this unit must be discharged before it ships. For each, show the acceptance check or test that proves it and set its status to `done (NN, <how>)`. One that isn't discharged: ask the user whether to re-address it to a later unit, drop it with a reason, or stop here.
 6. **Contract changes.** If `spec/NN-*/contract.md` exists, show `git diff <main> -- spec/NN-*/contract.md`: the interfaces fixed at the start and any late decisions, so the user sees every choice made after the split before it's committed.
 
-## 2. Footprint guard
+## 2. Staging guard
 
-Confirm that `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` are in `.gitignore` and that nothing under them is staged; with the user's yes, add any missing `.gitignore` line before committing.
+Run `git diff --cached --name-only`: nothing may be staged yet that isn't part of this unit, and no personal settings or private notes. Show the user anything that is and ask before unstaging it.
 
 ## 3. Commit — confirm first
 
-Stage the change set's files plus `spec/NN-*/test-report.md`, `spec/NN-*/contract.md`, and `spec/HANDOFFS.md` or `spec/CONVENTIONS.md` if they changed, by name — never `git add -A` or `git add .`, which sweep in whatever else is lying around. Show `git status` and `git diff --cached --stat`, and point out anything that must not be committed: private files, a data file, or a large binary. Propose a message in the project's style that says what the sub-spec delivered. It must not credit Claude or any AI tool — no `Co-Authored-By` line and no "Generated with" line, whatever the harness suggests. Commit only after the user approves.
+Stage the change set's files plus `spec/NN-*/test-report.md`, `spec/NN-*/contract.md`, and `spec/HANDOFFS.md`, `spec/CONVENTIONS.md` or an already tracked `spec/PROGRESS.md` if they changed, by name — never `git add -A` or `git add .`, which sweep in whatever else is lying around. Show `git status` and `git diff --cached --stat`, and point out anything that must not be committed: private files, a data file, or a large binary. Propose a message in the project's style that says what the sub-spec delivered. It must not credit Claude or any AI tool — no `Co-Authored-By` line and no "Generated with" line, whatever the harness suggests. Commit only after the user approves.
 
 ## 4. Push — confirm first
 
@@ -48,7 +48,7 @@ Ask before deleting the merged `subspec/NN-<slug>` branch. Never delete an unmer
 
 ## 8. Log it
 
-Append to the project's `CLAUDE.local.md` the way the `dev-save` skill does — above earlier entries and above "Your notes", never overwriting:
+Append to the project's `spec/PROGRESS.md` the way the `dev-save` skill does — above earlier entries and above "Your notes", never overwriting:
 
 ```markdown
 **[YYYY-MM-DD] Sub-spec NN (<slug>) — done**

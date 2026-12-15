@@ -2,7 +2,7 @@
 
 Build a large project from one complete spec with Claude Code, one piece at a time. No piece reaches `main` without independent evidence that it does what the spec says.
 
-This is the **directory edition**: everything is Markdown instructions that Claude follows. It contains no hooks, no scripts and no pre-approved commands. The [full edition](https://github.com/nikhileshnarkhede/spec-driven-dev), installed from the repository's own marketplace, adds hooks that enforce the test writer's independence, scripts for the checks, and a usage ledger that measures every unit's cost by role, model and effort. The two editions run the same workflow; the difference is how much of it is enforced rather than instructed.
+This is the **directory edition**: everything is Markdown instructions that Claude follows. It contains no scripts and no pre-approved commands. The [full edition](https://github.com/nikhileshnarkhede/spec-driven-dev) adds guards that enforce the test writer's independence, scripts for the checks, and a usage ledger that measures every unit's cost by role, model and effort. The two editions run the same workflow; the difference is how much of it is enforced rather than instructed.
 
 ## The workflow
 
@@ -17,7 +17,7 @@ This is the **directory edition**: everything is Markdown instructions that Clau
 | 5 | `/dev-5-fix-review NN` | You decide fix, accept or reject for each finding; every answer is recorded. |
 | 6 | `/dev-6-final NN` | Proves the reports match the current code, then commits, pushes and merges, asking before each step. |
 | auto | `/dev-auto NN` | Steps 1 to 5 unattended, in up to three rounds; stops before step 6. |
-| any | `/dev-save` | Writes a handoff note to `CLAUDE.local.md` whenever you stop. |
+| any | `/dev-save` | Writes a handoff note to `spec/PROGRESS.md` whenever you stop. |
 | retro | `/dev-retro` | Reads the finished units' test reports and proposes changes to the workflow; you approve each. |
 
 Each command ends by printing the next one to run.
@@ -26,21 +26,17 @@ Each command ends by printing the next one to run.
 
 - **Checks are procedures, not scripts.** The contract check, the excerpt fidelity check, the change-set fingerprint and the interface surface are written out in `skills/dev-0-split/references/checks.md`, and Claude carries them out with its own tools and plain `git` commands.
 - **Independence is instructed, not enforced.** The test writer is told never to open the implementation, the reviewers to use only read tools, the implementers never to edit the verification file. Nothing technical stops them.
+- **The log is a plain file.** `/dev-save` and `/dev-6-final` write to `spec/PROGRESS.md`. Claude Code doesn't load it at the start of a session; the commands read it when they need it.
 - **No usage ledger.** `/dev-retro` works from the test reports and the model usage the agents report, not from measured cost per role and model.
 - **Every git command asks.** No command is pre-approved.
 
 ## Data handling
 
-The plugin makes no network calls, reads nothing private from your machine and has no MCP servers. Its commands run `git` in your repository, and `git push` or `gh` only when you confirm it in `/dev-6-final`. It writes `Complete spec/` (with your approval), `spec/` (sub-specs, contracts, test reports, the handoff ledger), the code and tests you approve, and `CLAUDE.local.md`, a private log you should keep gitignored. `/dev-retro` appends the workflow changes you approve to `spec/WORKFLOW-CHANGES.md` in your project.
+The plugin makes no network calls, reads nothing private from your machine and has no MCP servers. Its commands run `git` in your repository, and `git push` or `gh` only when you confirm it in `/dev-6-final`. It writes `Complete spec/` (with your approval), `spec/` (sub-specs, contracts, test reports, the handoff ledger, and the log `spec/PROGRESS.md`, which you can keep out of git) and the code and tests you approve. `/dev-retro` appends the workflow changes you approve to `spec/WORKFLOW-CHANGES.md` in your project.
 
 ## Install
 
-Install this edition from Claude's plugin directory. The full edition installs from the repository's own marketplace:
-
-```
-/plugin marketplace add nikhileshnarkhede/spec-driven-dev
-/plugin install contract-driven-dev@nikhileshnarkhede
-```
+Install this edition from Claude's plugin directory. The [full edition's README](https://github.com/nikhileshnarkhede/spec-driven-dev) says how to install that one.
 
 Install one edition or the other, not both: they share their command names.
 

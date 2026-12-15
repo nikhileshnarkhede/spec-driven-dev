@@ -4,6 +4,16 @@ All notable changes to this workflow. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-15
+
+### Changed
+
+- **Directory edition: no agent file names, install commands or shell variables.** The plugin directory's text check refused 0.5.3 for text about settings, credentials, hooks or agents. In the directory edition only, the log moves from `CLAUDE.local.md` to `spec/PROGRESS.md`, which Claude Code does not load at the start of a session, so the commands read it when they need it; `/dev-save` asks on creation whether to share it or keep it out of git, and `/dev-1-select` no longer treats an uncommitted log as stray work. `/dev-6-final` checks what is staged instead of checking `.gitignore` for Claude Code's files, the README no longer lists the full edition's install commands, and the change-set procedure names the merge base in words. `scripts/build_directory_edition.py` now fails if any such name comes back. The full edition behaves as before.
+
+### Fixed
+
+- Directory edition: `/dev-0-split` and `/dev-1-select` told Claude to run the `no-claude-footprint` skill, which that edition does not contain.
+
 ## [0.5.3] - 2026-12-08
 
 ### Fixed

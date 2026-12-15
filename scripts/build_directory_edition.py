@@ -25,6 +25,7 @@ PLACEHOLDERS = [
     ("Input: $ARGUMENTS — ", "Input, as the user typed it after the command: "),
     ("`${CLAUDE_SKILL_DIR}/templates/`", "the `templates/` folder in this skill's base directory"),
 ]
+USED = set()  # entries of NAMES that matched, checked at the end of the build
 SKILLS = ["dev-spec", "dev-0-split", "dev-1-select", "dev-2-write", "dev-3-test", "dev-4-review",
           "dev-5-fix-review", "dev-6-final", "dev-auto", "dev-save", "dev-retro"]
 USER_ONLY = " Run it only when the user types the command; never start it on your own."
@@ -129,7 +130,7 @@ def edit_skill(name, body):
                      "When a **confirmed** finding is a defect in an earlier, already-closed unit's code (or its contract), say so in its resolution entry, naming that unit, so the next `/dev-retro` sees what review missed. Do the same when this unit's contract forces an edit to an earlier unit's locked files.", 1, w)
     if name == "dev-6-final":
         body = sub(body, "If `.git/hooks/pre-commit` or `.git/hooks/commit-msg` lacks the `no-claude-footprint` marker, run the `no-claude-footprint` skill first.",
-                   "Confirm that `CLAUDE.md`, `CLAUDE.local.md` and `.claude/` are in `.gitignore` and that nothing under them is staged; with the user's yes, add any missing `.gitignore` line before committing.", 1, w)
+                   "Run `git diff --cached --name-only`: nothing may be staged yet that isn't part of this unit, and no personal settings or private notes. Show the user anything that is and ask before unstaging it.", 1, w)
         body = resub(body, r"## 8b\. Record usage in the workflow ledger\n.*?(?=## 9\. Report)", "", 1, w)
         body = sub(body, "log entry added, ledger row written (total cost units)", "log entry added", 1, w)
     if name == "dev-auto":
@@ -195,10 +196,45 @@ WORDING = [
 ]
 
 
+# The directory's text check matches names of agent files (CLAUDE.md and the like), settings folders,
+# hook names and install commands, so the edition keeps its log in spec/PROGRESS.md and names none of them.
+# Each entry: (file the text is in, old, new); every entry must match exactly once.
+NAMES = [
+    ("dev-implementer", "the project's `CLAUDE.md`/`CLAUDE.local.md` and the code", "the project's written instructions, its log `spec/PROGRESS.md` if there is one, and the code"),
+    ("dev-implementer-max", "the project's `CLAUDE.md`/`CLAUDE.local.md` and the code", "the project's written instructions, its log `spec/PROGRESS.md` if there is one, and the code"),
+    ("spec-compliance-reviewer", "the project's `CLAUDE.local.md` log", "the project's log `spec/PROGRESS.md`"),
+    ("dev-spec", "`README.md`, `CLAUDE.md`/`CLAUDE.local.md`, and", "`README.md`, the project's written instructions, its log `spec/PROGRESS.md` if there is one, and"),
+    ("dev-0-split", "the project's `CLAUDE.local.md`), then", "the project's log `spec/PROGRESS.md` if there is one), then"),
+    ("dev-0-split", "the `CLAUDE.local.md` log", "the log `spec/PROGRESS.md`"),
+    ("dev-0-split", "the decisions in `CLAUDE.local.md`", "the decisions in `spec/PROGRESS.md`"),
+    ("dev-0-split", "Run the `no-claude-footprint` skill, then", "Then"),
+    ("dev-1-select", "(run `no-claude-footprint` first, stage", "(stage"),
+    ("dev-1-select", "Any other uncommitted change", "An uncommitted `spec/PROGRESS.md` is normal, since the log is written after the last commit: leave it as it is. Any other uncommitted change"),
+    ("dev-1-select", "entries in `CLAUDE.local.md`", "entries in `spec/PROGRESS.md`"),
+    ("dev-2-write", "the project's `CLAUDE.md` / `CLAUDE.local.md`, and", "the project's written instructions, its log `spec/PROGRESS.md` if there is one, and"),
+    ("dev-3-test", "This edition has no hook that keeps the writer out", "Nothing technical keeps the writer out"),
+    ("dev-auto", "This edition has no hook that keeps the writer out", "Nothing technical keeps the writer out"),
+    ("dev-auto", "entries in `CLAUDE.local.md`", "entries in `spec/PROGRESS.md`"),
+    ("dev-6-final", "## 2. Footprint guard", "## 2. Staging guard"),
+    ("dev-6-final", "and `spec/HANDOFFS.md` or `spec/CONVENTIONS.md` if they changed, by name", "and `spec/HANDOFFS.md`, `spec/CONVENTIONS.md` or an already tracked `spec/PROGRESS.md` if they changed, by name"),
+    ("dev-6-final", "the project's `CLAUDE.local.md` the way", "the project's `spec/PROGRESS.md` the way"),
+    ("dev-save", "the project's CLAUDE.local.md before", "the project's log (spec/PROGRESS.md) before"),
+    ("dev-save", "Read the project's `CLAUDE.local.md`. If it doesn't exist, ask whether to create one rather than assuming.",
+     "Read the project's log, `spec/PROGRESS.md`. If it doesn't exist, ask whether to create it, and whether it should be shared with the repository or kept private; for private, add `spec/PROGRESS.md` to `.gitignore`. Start it with the heading `## Progress log` and end it with an empty `## Your notes` section. Nothing loads this file on its own, so the commands read it when they need it."),
+    ("dev-retro", "through a release and `/plugin update`", "when they update to the next release"),
+]
+BANNED = r"(?i)CLAUDE(\.local)?\.md|\.claude/|/plugin |\bhooks?\b|footprint"
+
+
 def scrub(text, where):
     for old, new in WORDING:
         text = text.replace(old, new)
-    left = re.findall(r"(?i)\btokens?\b|secret|credential", text)
+    for name, old, new in NAMES:
+        if name == where and old in text:
+            assert text.count(old) == 1, f"{where}: {text.count(old)} of {old[:70]!r}"
+            text = text.replace(old, new)
+            USED.add((name, old))
+    left = re.findall(r"(?i)\btokens?\b|secret|credential", text) + [m.group(0) for m in re.finditer(BANNED, text)]
     assert not left, f"{where}: wording left: {left}"
     return text
 
@@ -231,6 +267,8 @@ def main():
         fields, body = split_frontmatter(src.read_text(encoding="utf-8").replace("\r\n", "\n"))
         (OUT / "agents" / src.name).write_text(frontmatter(fields, False) + edit_agent(fields["name"], body),
                                                 encoding="utf-8", newline="\n")
+    unused = [n for n in NAMES if n[:2] not in USED]
+    assert not unused, f"replacements that matched nothing: {unused}"
     print("built", OUT, sum(1 for _ in OUT.rglob("*") if _.is_file()), "files")
 
 

@@ -27,7 +27,7 @@ Templates for the three new files are in the `templates/` folder in this skill's
 
 ## 2. Analyse
 
-Read the whole spec (in upgrade mode also every unfinished `sub-spec.md`, the `test-report.md` of every done unit, and the project's `CLAUDE.local.md`), then work out:
+Read the whole spec (in upgrade mode also every unfinished `sub-spec.md`, the `test-report.md` of every done unit, and the project's log `spec/PROGRESS.md` if there is one), then work out:
 
 - **Units of work.** One concern each, behind a clear interface, small enough to build in one pass: aim for at most 12 acceptance checks, 6 new public functions or classes and about 400 source lines, with hard limits of 16 checks and 700 estimated source lines that the contract check enforces without override (on SCANIA the three units over 20 checks or 1,200 lines took 36% of all model usage). Headings are a starting point, not the answer. Split a large section along its own seams. Build a socket or plug-in framework separately from its first plug-in, and for a family of interchangeable components, build the shared contract plus one reference implementation first, then each further one as its own unit. Merge small sections that can't be verified apart. When in doubt, prefer two small units to one large one: an extra unit costs one short cycle, an oversized one costs whole extra rounds.
 - **Cross-cutting sections.** Configuration listings, test or acceptance tables, glossaries, layout trees and build-order sections constrain many units rather than being buildable themselves. Don't make them sub-specs. Copy the relevant part of each into every sub-spec it constrains, so each sub-spec is self-contained.
@@ -43,7 +43,7 @@ Read the whole spec (in upgrade mode also every unfinished `sub-spec.md`, the `t
   - a default that makes a gate in another section fail.
 - **What the spec leaves to the implementer.** List the choices an implementer would otherwise guess: names and signatures where the spec gives none, which existing function supplies each input, error types, tie-breaking, numeric conventions, file locations, what happens on empty or degenerate input. Project-wide choices become conventions; unit-specific ones become decisions or acceptance checks.
 - **Environment.** The container the project runs in (C12 in the conventions template) is a deliverable, not a detail: if the repository has no `Dockerfile` and lock file, the first unit owns them — or a small unit `00-environment` does — with acceptance checks that the image builds from the allow-list, the suite runs in it, and the application's entry point runs in it. Every later unit's verification runs there, so this unit comes first in the order.
-- **Existing work.** Look for evidence that some units are already built: the `CLAUDE.local.md` log, or code that clearly implements a unit. Propose `pre-existing` only for units that look fully built, citing the evidence; a partly built unit stays `not-started` with a note on what exists. In upgrade mode, also collect **handoffs**: every accepted finding, resolution line or log entry in a done unit that obliges a later unit to do something ("05 must…", "note for 09", "handoff to …").
+- **Existing work.** Look for evidence that some units are already built: the log `spec/PROGRESS.md`, or code that clearly implements a unit. Propose `pre-existing` only for units that look fully built, citing the evidence; a partly built unit stays `not-started` with a note on what exists. In upgrade mode, also collect **handoffs**: every accepted finding, resolution line or log entry in a done unit that obliges a later unit to do something ("05 must…", "note for 09", "handoff to …").
 
 ## 3. Propose and confirm the split (new split only)
 
@@ -57,7 +57,7 @@ Collect every open question, every interaction conflict, every unclear ownership
 - Ask in batches through AskUserQuestion: up to 4 questions per call, 2–4 options each, your recommendation first and labelled "(Recommended)", and a one-line consequence per option. Continue until nothing is open.
 - Decide yourself only choices with no observable behaviour (file names inside a package, private helper structure); record them as `By: splitter (no behaviour change)`.
 - A decision may be deferred only with a default and an owner unit (`[deferred] … → default: …; owner: NN`).
-- Propose the conventions: in a project with code, derive them from two or three representative modules and the decisions in `CLAUDE.local.md`; otherwise start from the template. Confirm in one question, listing what you changed from the template and why.
+- Propose the conventions: in a project with code, derive them from two or three representative modules and the decisions in `spec/PROGRESS.md`; otherwise start from the template. Confirm in one question, listing what you changed from the template and why.
 
 ## 5. Write
 
@@ -128,7 +128,7 @@ The second checks every unfinished unit's contract: all sections present, no ope
 
 ## 7. Baseline commit
 
-Sub-spec branches must start from a main branch that already contains `spec/` and `Complete spec/`; otherwise every `/dev-1-select` trips over untracked files. Run the `no-claude-footprint` skill, then offer through AskUserQuestion a commit on the main branch: `Complete spec/` and `spec/` for a new split; `spec/CONVENTIONS.md`, `spec/HANDOFFS.md`, the new contracts and any `INDEX.md` change for an upgrade. If uncommitted work exists for units the user marked `pre-existing`, offer to include it, in the same commit or a separate one. Stage paths by name, show `git status` before committing, and write the message in the project's own style with no attribution line.
+Sub-spec branches must start from a main branch that already contains `spec/` and `Complete spec/`; otherwise every `/dev-1-select` trips over untracked files. Then offer through AskUserQuestion a commit on the main branch: `Complete spec/` and `spec/` for a new split; `spec/CONVENTIONS.md`, `spec/HANDOFFS.md`, the new contracts and any `INDEX.md` change for an upgrade. If uncommitted work exists for units the user marked `pre-existing`, offer to include it, in the same commit or a separate one. Stage paths by name, show `git status` before committing, and write the message in the project's own style with no attribution line.
 
 ## 8. Report
 

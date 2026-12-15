@@ -17,7 +17,7 @@ Sub-spec: the number the user typed after the command (if none, ask which one). 
 1. Read `spec/INDEX.md`. The row must be `in-progress`; if it isn't, stop and point to `/dev-1-select NN`.
 2. The current branch must be `subspec/NN-<slug>`. If it isn't, stop and say which branch you're on.
 3. Read `spec/NN-*/sub-spec.md`, `spec/NN-*/contract.md`, `spec/CONVENTIONS.md` and `spec/NN-*/test-report.md` in full. If verification already ran, this is a continuation: take its `not built` and `wrong behaviour` failures as the work list and skip to step 3 with a plan covering only those.
-4. Read the project's `CLAUDE.md` / `CLAUDE.local.md`, and the code you will call at the signature level, starting with the input sources the contract names.
+4. Read the project's written instructions, its log `spec/PROGRESS.md` if there is one, and the code you will call at the signature level, starting with the input sources the contract names.
 
 If there is no contract (a project split before contracts existed), work from the sub-spec alone as before, and put every open question to the user through AskUserQuestion before planning; recommend running `/dev-0-split` to add contracts for the remaining units.
 

@@ -28,7 +28,7 @@ If the file exists, keep it — someone may have edited it on purpose — unless
 
 Otherwise launch `spec-verification-writer` with: the sub-spec path, the contract path, `spec/CONVENTIONS.md`, the interface surface pasted in full, the test framework, the import conventions, a conftest or fixture file to reuse if there is one, the project's `tests/stubs/` module if it exists, and the exact file path to write. Don't name the implementation files, the implementer's tests, or describe how the code works; the writer's independence from the implementation is the point, and the contract gives it everything it needs to call the code.
 
-This edition has no hook that keeps the writer out of the implementation, so say it in the brief every time the writer is launched (here, or to correct a check): it must not open, read or grep any file of the change set or the implementer's tests, because a check written from the code would turn a bug into the expected behaviour.
+Nothing technical keeps the writer out of the implementation, so say it in the brief every time the writer is launched (here, or to correct a check): it must not open, read or grep any file of the change set or the implementer's tests, because a check written from the code would turn a bug into the expected behaviour.
 
 ## 3. Run and triage
 

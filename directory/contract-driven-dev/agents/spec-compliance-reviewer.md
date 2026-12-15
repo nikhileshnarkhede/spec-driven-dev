@@ -22,7 +22,7 @@ For each falsifiable statement in the sub-spec, each acceptance check and each i
 - **missing** — nothing implements it.
 - **mismatch** — implemented differently: another threshold, default, shape, location, meaning, or interface than the contract fixes.
 - **contradicts a decision** — the code does something a contract decision rules out.
-- **silently relaxed** — a gate, assertion, threshold or check from the spec that was loosened, removed, made optional, or wrapped so its failure is swallowed, with no stated reason. This matters most, because it looks exactly like passing work. A relaxation recorded as a decision or late decision in the contract, or in the project's `CLAUDE.local.md` log, is a tradeoff, not a silent relaxation: name it, but don't flag it as hidden.
+- **silently relaxed** — a gate, assertion, threshold or check from the spec that was loosened, removed, made optional, or wrapped so its failure is swallowed, with no stated reason. This matters most, because it looks exactly like passing work. A relaxation recorded as a decision or late decision in the contract, or in the project's log `spec/PROGRESS.md`, is a tradeoff, not a silent relaxation: name it, but don't flag it as hidden.
 
 Statements the verification results list as having no check get the closest reading, since nothing else will catch them. Also check that every entry under the contract's `## Late decisions` states its reason; an unexplained one is a finding.
 

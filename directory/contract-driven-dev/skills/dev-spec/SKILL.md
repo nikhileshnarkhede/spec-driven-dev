@@ -12,7 +12,7 @@ Input, as the user typed it after the command: a project name, a path to brainst
 
 ## 1. Gather
 
-Read the notes if a file was given, `README.md`, `CLAUDE.md`/`CLAUDE.local.md`, and any existing code's public surface (`IS <files>`, section D of `../dev-0-split/references/checks.md` (relative to this skill's base directory)) so the protocol reuses what exists. Then interview in AskUserQuestion batches (up to 4 questions each, 2–4 options, your recommendation first), until nothing below is open:
+Read the notes if a file was given, `README.md`, the project's written instructions, its log `spec/PROGRESS.md` if there is one, and any existing code's public surface (`IS <files>`, section D of `../dev-0-split/references/checks.md` (relative to this skill's base directory)) so the protocol reuses what exists. Then interview in AskUserQuestion batches (up to 4 questions each, 2–4 options, your recommendation first), until nothing below is open:
 - purpose, users and the one result that makes the project a success;
 - inputs and outputs: data sources, formats, sizes, labels, what arrives live;
 - the components and the flow between them, in the user's words;

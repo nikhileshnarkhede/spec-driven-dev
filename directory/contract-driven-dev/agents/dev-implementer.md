@@ -12,7 +12,7 @@ Work as the senior engineer who owns one sub-spec in an unattended run. Nobody w
 - Work list for `fix` mode: failing checks with their class and observed values, and review findings marked for fixing, each with `file:line`.
 
 ## Before writing code
-1. Read the sub-spec, the contract and the conventions in full, then the project's `CLAUDE.md`/`CLAUDE.local.md` and the code you will call, starting with the input sources the contract names.
+1. Read the sub-spec, the contract and the conventions in full, then the project's written instructions, its log `spec/PROGRESS.md` if there is one, and the code you will call, starting with the input sources the contract names.
 2. The contract's decisions, ownership and acceptance checks were settled with the user. Build to them; don't reopen them. Where something real is still open, choose the reading most faithful to the spec text — the more conservative one where they differ (fail loudly over silent fallback, train-only fitting over convenience) — and record it under the contract's `## Late decisions` with its reason and the spec text it interprets. Never relax a stated requirement or threshold.
 3. `build` mode: if `## Interfaces` still says `TO BE FIXED AT START`, replace it first with the exact signatures you will build — shapes, dtypes, units, what each raises, and which existing function supplies each input. The independent test writer reads this section, not your code, so the code must match it exactly; change it later only with a late decision that says why.
 

@@ -32,12 +32,10 @@ Called with the master spec's path. For every `spec/*/sub-spec.md`, take each ex
 
 The change set is everything this branch changed since it left the main branch, committed or not, new untracked files included, with `spec/` left out so report edits never count as code changes. The fingerprint names the exact state of that code.
 
-Base, merge base and the changed files:
+The base is the branch `main`, or `master` where there is no `main`. Get the merge base with `git merge-base main HEAD`, and put the full id it prints wherever `MERGE_BASE` stands below. The changed files:
 
 ```bash
-base=main; git rev-parse --verify --quiet main >/dev/null || base=master
-mb=$(git merge-base "$base" HEAD)
-git diff --name-only "$mb" -- . ':(exclude)spec'
+git diff --name-only MERGE_BASE -- . ':(exclude)spec'
 git ls-files --others --exclude-standard -- . ':(exclude)spec'
 ```
 
@@ -45,20 +43,20 @@ The full diff of the change set: tracked changes since the merge base, then each
 
 ```bash
 change() {
-  git diff "$mb" -- . ':(exclude)spec'
+  git diff MERGE_BASE -- . ':(exclude)spec'
   git ls-files --others --exclude-standard -z -- . ':(exclude)spec' | xargs -0 -r -n1 git diff --no-index -- /dev/null
 }
 change | git hash-object --stdin
 ```
 
-Print `base: <base> (merge-base <first 12 of mb>)`, `fingerprint: <first 12 of the object id>`, then the changed tracked files and the new untracked files.
+Print `base: <base> (merge-base <first 12 of the merge base>)`, `fingerprint: <first 12 of the object id>`, then the changed tracked files and the new untracked files.
 
 Options, as the commands use them:
 Files go to `spec/.cdd/`: create it first (`mkdir -p spec/.cdd`, and `echo '*' > spec/.cdd/.gitignore` if that file is missing). If the shell can't write there (it sees the project read-only), stop: that is this procedure's exit code 3, and the `--print` route below applies.
 
 - `--write NAME`: save the output of `change` as `spec/.cdd/NAME`: that is the diff the reviewers read. With `--since`, save the delta instead (below).
 - `--snapshot NAME`: record the state of every file in the change set so a later re-review can see what changed since. Remove any earlier `spec/.cdd/NAME` and `spec/.cdd/NAME.files/`. For each changed tracked file and new untracked file that exists, copy it to `spec/.cdd/NAME.files/<path>` and write the line `kept <path>` to `spec/.cdd/NAME`; for a deleted file write `deleted <path>`.
-- `--since NAME`: read `spec/.cdd/NAME` and its copies before any `--snapshot` replaces them. For each path in the recorded list or in the current change set, the old side is the copy in `NAME.files/` (`kept`), nothing (`deleted`), or, for a path not in the list, the merge-base version (`git show "$mb:<path>"`, nothing if that fails). The new side is the working file if the path is in the current change set (nothing if it is gone), else the merge-base version. A path whose two sides differ is in the delta; its diff is `git diff --no-index` of the two sides (against `/dev/null` when one is missing), with the merge-base version written to a file under `spec/.cdd/` first when it is needed. Report the delta's files and its share of changed lines: the delta's `git diff --numstat` totals against those of the full change set.
+- `--since NAME`: read `spec/.cdd/NAME` and its copies before any `--snapshot` replaces them. For each path in the recorded list or in the current change set, the old side is the copy in `NAME.files/` (`kept`), nothing (`deleted`), or, for a path not in the list, the merge-base version (`git show "MERGE_BASE:<path>"`, nothing if that fails). The new side is the working file if the path is in the current change set (nothing if it is gone), else the merge-base version. A path whose two sides differ is in the delta; its diff is `git diff --no-index` of the two sides (against `/dev/null` when one is missing), with the merge-base version written to a file under `spec/.cdd/` first when it is needed. Report the delta's files and its share of changed lines: the delta's `git diff --numstat` totals against those of the full change set.
 - `--print`: after the summary, print the line `----- diff -----` and then the diff (the delta with `--since`), so it can be saved with the Write tool when the shell can't write.
 
 ## D. Interface surface (`IS`)
