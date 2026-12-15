@@ -4,6 +4,12 @@ All notable changes to this workflow. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-15
+
+### Changed
+
+- **Directory edition: `/dev-6-final` names its staging, merge and remote steps in words.** The directory's text check refused 0.5.5 on that one file. It was the only file with git's add, fetch, merge and push commands; the edition now describes those steps (stage by name, fast-forward only, bring the remote's state up to date, send main to origin) and keeps every confirmation. The full edition is unchanged.
+
 ## [0.5.5] - 2026-12-15
 
 ### Changed

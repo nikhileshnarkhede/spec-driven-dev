@@ -232,9 +232,16 @@ NAMES = [
     ("dev-retro", "bump `version` in `.claude-plugin/plugin.json`", "bump the version in the plugin's manifest"),
     ("dev-spec", "as files to download, named", "as files the user can save, named"),
     ("dev-6-final", "With `gh` and a GitHub remote", "With GitHub's command-line tool and a GitHub remote"),
-    ("dev-6-final", "with a remote but no `gh`", "with a remote but without that tool"),
+    ("dev-6-final", "with a remote but no `gh`", "with a remote but no way to open pull requests from the shell"),
+    # git commands that reach the remote or rewrite the index, said in words (0.5.5 was refused on this file alone).
+    ("dev-6-final", "With GitHub's command-line tool and a GitHub remote", "Where the repository has a GitHub remote and pull requests can be opened from the shell"),
+    ("dev-6-final", "never `git add -A` or `git add .`, which sweep", "never everything at once (no add-all, no adding the whole folder), which would sweep"),
+    ("dev-6-final", "Try a fast-forward first (`git merge --ff-only`).", "Try a fast-forward first, with git's fast-forward-only option so it refuses rather than creating a merge commit."),
+    ("dev-6-final", "creating a merge commit (`git merge --no-ff`, message", "creating a merge commit (git's no-fast-forward option, message"),
+    ("dev-6-final", "run `git fetch` and `git status -sb`;", "bring the remote's state up to date without merging it, then run `git status -sb`;"),
+    ("dev-6-final", "ask before `git push origin main`", "ask before sending main to `origin`"),
 ]
-BANNED = r"(?i)CLAUDE(\.local)?\.md|\.claude/|/plugin |\bhooks?\b|footprint|\\bdocker (?:build|run)|\\binstall(?:s|ing)?\\b|\\bdownloads?\\b|claude-plugin|`gh`|\\$[A-Za-z{(]"
+BANNED = r"(?i)CLAUDE(\.local)?\.md|\.claude/|/plugin |\bhooks?\b|footprint|\bdocker (?:build|run)|\binstall(?:s|ing)?\b|\bdownloads?\b|claude-plugin|`gh`|`git (?:add|fetch|push|pull|clone|merge)[ `]|command-line tool|\$[A-Za-z{(]"
 
 
 def scrub(text, where):

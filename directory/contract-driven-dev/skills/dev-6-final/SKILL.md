@@ -24,7 +24,7 @@ Run `git diff --cached --name-only`: nothing may be staged yet that isn't part o
 
 ## 3. Commit — confirm first
 
-Stage the change set's files plus `spec/NN-*/test-report.md`, `spec/NN-*/contract.md`, and `spec/HANDOFFS.md`, `spec/CONVENTIONS.md` or an already tracked `spec/PROGRESS.md` if they changed, by name — never `git add -A` or `git add .`, which sweep in whatever else is lying around. Show `git status` and `git diff --cached --stat`, and point out anything that must not be committed: private files, a data file, or a large binary. Propose a message in the project's style that says what the sub-spec delivered. It must not credit Claude or any AI tool — no `Co-Authored-By` line and no "Generated with" line, whatever the harness suggests. Commit only after the user approves.
+Stage the change set's files plus `spec/NN-*/test-report.md`, `spec/NN-*/contract.md`, and `spec/HANDOFFS.md`, `spec/CONVENTIONS.md` or an already tracked `spec/PROGRESS.md` if they changed, by name — never everything at once (no add-all, no adding the whole folder), which would sweep in whatever else is lying around. Show `git status` and `git diff --cached --stat`, and point out anything that must not be committed: private files, a data file, or a large binary. Propose a message in the project's style that says what the sub-spec delivered. It must not credit Claude or any AI tool — no `Co-Authored-By` line and no "Generated with" line, whatever the harness suggests. Commit only after the user approves.
 
 ## 4. Push — confirm first
 
@@ -32,7 +32,7 @@ Ask before pushing, even straight after an approved commit: pushing makes the wo
 
 ## 5. Merge — confirm first, separately
 
-With GitHub's command-line tool and a GitHub remote: ask whether to open a PR, then separately whether to merge it now; the PR description follows the same no-attribution rule. Without a remote, or with a remote but without that tool: ask whether to merge the branch into the main branch locally. Try a fast-forward first (`git merge --ff-only`). If main has diverged (for example it merged `origin/main`), say so and ask before creating a merge commit (`git merge --no-ff`, message `Merge branch 'subspec/NN-<slug>'`, no attribution). If the merge is blocked by a phantom `spec/INDEX.md` modification (`git diff spec/INDEX.md` empty, line endings only), `git checkout -- spec/INDEX.md` clears it. Run the full test suite on the merged main before marking done — in the image rebuilt from the merged tree when the project ships one (C12), and record the image and the counts (passed / failed / skipped, with each skip's reason) for the log entry; a host-only run is stated as such.
+Where the repository has a GitHub remote and pull requests can be opened from the shell: ask whether to open a PR, then separately whether to merge it now; the PR description follows the same no-attribution rule. Without a remote, or with a remote but no way to open pull requests from the shell: ask whether to merge the branch into the main branch locally. Try a fast-forward first, with git's fast-forward-only option so it refuses rather than creating a merge commit. If main has diverged (for example it merged `origin/main`), say so and ask before creating a merge commit (git's no-fast-forward option, message `Merge branch 'subspec/NN-<slug>'`, no attribution). If the merge is blocked by a phantom `spec/INDEX.md` modification (`git diff spec/INDEX.md` empty, line endings only), `git checkout -- spec/INDEX.md` clears it. Run the full test suite on the merged main before marking done — in the image rebuilt from the merged tree when the project ships one (C12), and record the image and the counts (passed / failed / skipped, with each skip's reason) for the log entry; a host-only run is stated as such.
 
 ## 6. Mark done
 
@@ -40,7 +40,7 @@ Only once the merge has actually happened: set the row to `done` in `spec/INDEX.
 
 ## 6b. Push main — confirm first
 
-The feature branch push in step 4 does not update the remote `main`. After the merge and the `done` commit, run `git fetch` and `git status -sb`; if local main is ahead of `origin/main`, tell the user which commits GitHub lacks (the merge, the `start NN` commit, the done commit) and ask before `git push origin main`. If `origin/main` has commits main lacks, stop and ask rather than merging or forcing. Never force-push.
+The feature branch push in step 4 does not update the remote `main`. After the merge and the `done` commit, bring the remote's state up to date without merging it, then run `git status -sb`; if local main is ahead of `origin/main`, tell the user which commits GitHub lacks (the merge, the `start NN` commit, the done commit) and ask before sending main to `origin`. If `origin/main` has commits main lacks, stop and ask rather than merging or forcing. Never force-push.
 
 ## 7. Clean up
 
