@@ -4,6 +4,10 @@ All notable changes to this workflow. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Notes
+
+- The directory edition is live in Claude's plugin directory since 2026-12-15 (version 0.5.6): https://claude.ai/customize/plugins/id/9077792c-b9ba-4bbe-aff1-c26b81a8d455%40anthropic-plugin-directory. The README links to it. No change to either edition's commands or agents.
+
 ## [0.5.6] - 2026-12-15
 
 ### Changed

@@ -4,6 +4,8 @@ Build a large project from one complete spec with [Claude Code](https://code.cla
 
 A Claude Code plugin: eleven slash commands (plus the optional `/no-claude-footprint`), seven agents, four hooks and a usage ledger. Commands share the `/dev-` prefix and carry a step number, so typing `/dev-` lists them in order, and every command ends by printing the next one to run. The ledger records what every unit cost and why it needed each round, and `/dev-retro` turns that record into changes to the workflow itself.
 
+**Live in Claude's plugin directory:** the [directory edition](https://claude.ai/customize/plugins/id/9077792c-b9ba-4bbe-aff1-c26b81a8d455%40anthropic-plugin-directory) (Markdown only, no hooks or ledger) is published there since 2026-12-15. The full edition, with the hooks, scripts and ledger, installs from this repository: see [Install](#install).
+
 ```
 Brainstorm ───/dev-spec──────► Complete spec/<name>.md + <name>-api-protocol.md
 Complete spec ──/dev-0-split──► spec/INDEX.md, CONVENTIONS.md, HANDOFFS.md
@@ -73,7 +75,7 @@ In Claude Code (the repository keeps its original name, `spec-driven-dev`; the p
 
 That's the whole install: the commands appear as `/dev-…` (also as `/contract-driven-dev:dev-…`), the agents and the four hooks register themselves, and `/plugin update` brings in each release. The usage ledger is written to `~/.claude/workflow-metrics/` on the first `/dev-6-final`.
 
-The plugin is distributed from this repository's own marketplace, not from Claude's plugin directory. The directory accepts command hooks, scripts and files other than Markdown only from organizations it has verified, and this plugin's guarantees rest on exactly those: hooks that keep the test writer and the implementers apart, the contract and fidelity checks, the change-set fingerprint and the usage ledger. This full edition stays here, whole. A reduced **directory edition** in `directory/contract-driven-dev/` is the one submitted to the directory: the same commands and agents as Markdown only, with the checks written out as procedures Claude follows, independence stated rather than enforced, and no ledger. It is generated from this edition by `scripts/build_directory_edition.py`; run that after changing a skill or agent here.
+There are two editions. This full edition is distributed from this repository's own marketplace, not from Claude's plugin directory. The directory accepts command hooks, scripts and files other than Markdown only from organizations it has verified, and this plugin's guarantees rest on exactly those: hooks that keep the test writer and the implementers apart, the contract and fidelity checks, the change-set fingerprint and the usage ledger. This full edition stays here, whole. A reduced **directory edition** in `directory/contract-driven-dev/` is the one [live in the directory](https://claude.ai/customize/plugins/id/9077792c-b9ba-4bbe-aff1-c26b81a8d455%40anthropic-plugin-directory), where it can be added from the plugin's page without the two commands above: the same commands and agents as Markdown only, with the checks written out as procedures Claude follows, independence stated rather than enforced, and no ledger. It is generated from this edition by `scripts/build_directory_edition.py`; run that after changing a skill or agent here.
 
 To work on the workflow itself, clone the repository and add your checkout as the marketplace instead (`/plugin marketplace add /path/to/spec-driven-dev`): Claude Code then loads the plugin in place, and edits take effect after `/reload-plugins`.
 
