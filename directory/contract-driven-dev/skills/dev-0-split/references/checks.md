@@ -52,7 +52,7 @@ change | git hash-object --stdin
 Print `base: <base> (merge-base <first 12 of the merge base>)`, `fingerprint: <first 12 of the object id>`, then the changed tracked files and the new untracked files.
 
 Options, as the commands use them:
-Files go to `spec/.cdd/`: create it first (`mkdir -p spec/.cdd`, and `echo '*' > spec/.cdd/.gitignore` if that file is missing). If the shell can't write there (it sees the project read-only), stop: that is this procedure's exit code 3, and the `--print` route below applies.
+Files go to `spec/.cdd/`: create that folder first, with a `.gitignore` in it that holds one line, `*`. If the shell can't write there (it sees the project read-only), stop: that is this procedure's exit code 3, and the `--print` route below applies.
 
 - `--write NAME`: save the output of `change` as `spec/.cdd/NAME`: that is the diff the reviewers read. With `--since`, save the delta instead (below).
 - `--snapshot NAME`: record the state of every file in the change set so a later re-review can see what changed since. Remove any earlier `spec/.cdd/NAME` and `spec/.cdd/NAME.files/`. For each changed tracked file and new untracked file that exists, copy it to `spec/.cdd/NAME.files/<path>` and write the line `kept <path>` to `spec/.cdd/NAME`; for a deleted file write `deleted <path>`.

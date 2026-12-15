@@ -44,7 +44,7 @@ Apply only the approved edits. Prepend each to `spec/WORKFLOW-CHANGES.md`:
 - Expected: <effect>; check after: <next 2–3 units>
 ```
 
-Edit the workflow's source checkout, the repository this plugin comes from (ask for its path), never the installed copy, which the next update replaces. After the edits, bump `version` in `.claude-plugin/plugin.json` and add the entry under `[Unreleased]` in `CHANGELOG.md`: installed copies receive the change when they update to the next release.
+Edit the workflow's source checkout, the repository this plugin comes from (ask for its path), never the installed copy, which the next update replaces. After the edits, bump the version in the plugin's manifest and add the entry under `[Unreleased]` in `CHANGELOG.md`: installed copies receive the change when they update to the next release.
 
 ## 5. Report
 

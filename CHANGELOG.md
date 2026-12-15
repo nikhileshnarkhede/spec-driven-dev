@@ -4,6 +4,12 @@ All notable changes to this workflow. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-15
+
+### Changed
+
+- **Directory edition: container and install commands said in words.** The directory's text check accepted the 0.5.4 changes and then refused the `docker` commands (read as install steps), the README's install section and a manifest path. The edition now tells Claude to build the project's image once and run it in a container with no network, removed afterwards, with data mounted read-only: the same instruction without the command line. The build script also checks the hand-edited README and `checks.md` for such text. The full edition is unchanged.
+
 ## [0.5.4] - 2026-12-15
 
 ### Changed

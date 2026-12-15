@@ -32,21 +32,21 @@ Each command ends by printing the next one to run.
 
 ## Data handling
 
-The plugin makes no network calls, reads nothing private from your machine and has no MCP servers. Its commands run `git` in your repository, and `git push` or `gh` only when you confirm it in `/dev-6-final`. It writes `Complete spec/` (with your approval), `spec/` (sub-specs, contracts, test reports, the handoff ledger, and the log `spec/PROGRESS.md`, which you can keep out of git) and the code and tests you approve. `/dev-retro` appends the workflow changes you approve to `spec/WORKFLOW-CHANGES.md` in your project.
+The plugin makes no network calls, reads nothing private from your machine and has no MCP servers. Its commands run `git` in your repository and your project's tests (in a Docker container when the project ships one), and push or open a pull request only when you confirm it in `/dev-6-final`. It writes `Complete spec/` (with your approval), `spec/` (sub-specs, contracts, test reports, the handoff ledger, and the log `spec/PROGRESS.md`, which you can keep out of git) and the code and tests you approve. `/dev-retro` appends the workflow changes you approve to `spec/WORKFLOW-CHANGES.md` in your project.
 
-## Install
+## Getting it
 
-Install this edition from Claude's plugin directory. The [full edition's README](https://github.com/nikhileshnarkhede/spec-driven-dev) says how to install that one.
+This edition comes from Claude's plugin directory. The [full edition](https://github.com/nikhileshnarkhede/spec-driven-dev) comes from its own repository, whose README explains how to add it.
 
-Install one edition or the other, not both: they share their command names.
+Use one edition or the other, not both: they share their command names.
 
 ## Where it works
 
-This edition installs on claude.ai, in Cowork and in Claude Code. The planning half of the workflow works everywhere; the building half needs your project as a git repository with a shell and the plugin's agents, which claude.ai chat doesn't provide:
+This edition can be added on claude.ai, in Cowork and in Claude Code. The planning half of the workflow works everywhere; the building half needs your project as a git repository with a shell and the plugin's agents, which claude.ai chat doesn't provide:
 
 | Commands | claude.ai chat | Cowork | Claude Code |
 |---|---|---|---|
-| `/dev-spec`, `/dev-0-split`, `/dev-retro` (planning) | Yes: upload your notes, spec or test reports, download the result | Yes | Yes |
+| `/dev-spec`, `/dev-0-split`, `/dev-retro` (planning) | Yes: upload your notes, spec or test reports, and get the result back as files | Yes | Yes |
 | `/dev-1-select` to `/dev-6-final`, `/dev-auto`, `/dev-save` (building) | No: the command says so and sends you to Claude Code | Not confirmed yet | Yes |
 
 In chat, a build command checks first and stops with a pointer to Claude Code rather than run a weaker version of itself.

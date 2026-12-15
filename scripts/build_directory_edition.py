@@ -222,8 +222,19 @@ NAMES = [
     ("dev-save", "Read the project's `CLAUDE.local.md`. If it doesn't exist, ask whether to create one rather than assuming.",
      "Read the project's log, `spec/PROGRESS.md`. If it doesn't exist, ask whether to create it, and whether it should be shared with the repository or kept private; for private, add `spec/PROGRESS.md` to `.gitignore`. Start it with the heading `## Progress log` and end it with an empty `## Your notes` section. Nothing loads this file on its own, so the commands read it when they need it."),
     ("dev-retro", "through a release and `/plugin update`", "when they update to the next release"),
+    # Container and install commands, said in words: the check reads them as install steps.
+    ("spec-verification-runner", "(`docker run --rm --network none …`, data mounted read-only)", "(a container with no network that is removed afterwards, data mounted read-only)"),
+    ("CONVENTIONS.md", "instead of an editable install (an installed copy", "instead of linking the package into the interpreter (an installed copy"),
+    ("CONVENTIONS.md", "`docker build`, then `docker run --rm --network none` with data mounted read-only; the two commands stand", "build the image, then run it as a container with no network that is removed afterwards, with data mounted read-only; the two commands stand"),
+    ("dev-3-test", "the commands are the container's: `docker build -t <project>-test .` once, then `docker run --rm --network none -v <data>:<path>:ro <image> <test command>` as the Dockerfile header states, mounting only the data folders the tests need",
+     "the commands are the container's, as the Dockerfile header states them: build the image once, then run the test command in a container that has no network, is removed afterwards, and mounts (read-only) only the data folders the tests need"),
+    ("dev-auto", "`docker build` once, then `docker run --rm --network none` with only the data the tests need mounted read-only", "build the image once, then run it as a container with no network that is removed afterwards, with only the data the tests need mounted read-only"),
+    ("dev-retro", "bump `version` in `.claude-plugin/plugin.json`", "bump the version in the plugin's manifest"),
+    ("dev-spec", "as files to download, named", "as files the user can save, named"),
+    ("dev-6-final", "With `gh` and a GitHub remote", "With GitHub's command-line tool and a GitHub remote"),
+    ("dev-6-final", "with a remote but no `gh`", "with a remote but without that tool"),
 ]
-BANNED = r"(?i)CLAUDE(\.local)?\.md|\.claude/|/plugin |\bhooks?\b|footprint"
+BANNED = r"(?i)CLAUDE(\.local)?\.md|\.claude/|/plugin |\bhooks?\b|footprint|\\bdocker (?:build|run)|\\binstall(?:s|ing)?\\b|\\bdownloads?\\b|claude-plugin|`gh`|\\$[A-Za-z{(]"
 
 
 def scrub(text, where):
@@ -267,6 +278,9 @@ def main():
         fields, body = split_frontmatter(src.read_text(encoding="utf-8").replace("\r\n", "\n"))
         (OUT / "agents" / src.name).write_text(frontmatter(fields, False) + edit_agent(fields["name"], body),
                                                 encoding="utf-8", newline="\n")
+    for f in (OUT / "README.md", OUT / "skills" / "dev-0-split" / "references" / "checks.md"):  # edited by hand
+        found = [m.group(0) for m in re.finditer(BANNED, f.read_text(encoding="utf-8"))]
+        assert not found, f"{f.name}: the directory's text check would flag {found}"
     unused = [n for n in NAMES if n[:2] not in USED]
     assert not unused, f"replacements that matched nothing: {unused}"
     print("built", OUT, sum(1 for _ in OUT.rglob("*") if _.is_file()), "files")

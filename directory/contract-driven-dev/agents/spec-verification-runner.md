@@ -10,7 +10,7 @@ You run checks and report exactly what happened. You don't write or edit files â
 
 ## Run
 
-1. Run the verification file with the command you were given. When the brief names the project's container image, both commands run inside it (`docker run --rm --network none â€¦`, data mounted read-only); a host run happens only when the brief asked for one, and the report says which environment the counts come from.
+1. Run the verification file with the command you were given. When the brief names the project's container image, both commands run inside it (a container with no network that is removed afterwards, data mounted read-only); a host run happens only when the brief asked for one, and the report says which environment the counts come from.
 2. Run the project's full test suite once with the command you were given, to catch regressions in earlier work. If that would clearly take very long, skip it and say so. A process that ends with `Killed` or an out-of-memory error has reported nothing about the tests: run that file (or the suite file by file) on its own and report the per-file counts; the kill itself is an environment observation, not a test failure.
 3. Run with `-rs` (or the framework's equivalent), so every skipped check is listed with its reason.
 
